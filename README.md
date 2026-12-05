@@ -35,7 +35,7 @@ Copy the MCP address from **Leads → Settings → AI assistant**. It looks like
 
 ### claude.ai and Claude Desktop
 
-*Settings → Connectors → Add custom connector*, paste the address, click *Connect* and allow Claude.
+*Customize → Connectors* ([claude.ai/customize/connectors](https://claude.ai/customize/connectors)) → *+* → *Add custom connector*, paste the address, keep the detected sign-in settings, click *Add*, then *Connect* and allow Claude.
 
 ### ChatGPT
 
