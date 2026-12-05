@@ -73,6 +73,24 @@ Then `/mcp` → *dealroot* → sign in.
 }
 ```
 
+### Over stdio, through WP-CLI
+
+For clients that start a command, and for sites you reach by SSH: [`docker/stdio.php`](docker/stdio.php) reads one JSON-RPC message per line and answers through the same endpoint, as the WordPress user you name. No application password is needed.
+
+```sh
+scp docker/stdio.php example.com:dealroot-stdio.php
+claude mcp add dealroot -- ssh example.com wp --path=/var/www/html eval-file dealroot-stdio.php --user=admin
+```
+
+### Try it in Docker
+
+The [`Dockerfile`](Dockerfile) builds a throwaway WordPress on SQLite with Dealroot from WordPress.org and starts the server over stdio. It has no leads, so it is for trying the tools, not for your data.
+
+```sh
+docker build -t dealroot-mcp https://github.com/vicsorde-sketch/dealroot.git
+claude mcp add dealroot -- docker run -i --rm dealroot-mcp
+```
+
 ### Application password
 
 For scripts and clients without OAuth: create an application password under **Users → Profile → Application passwords** and send `Authorization: Basic <base64 of user:application-password>`.
