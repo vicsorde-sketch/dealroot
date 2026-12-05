@@ -29,45 +29,34 @@ The server speaks JSON-RPC over HTTP (the streamable HTTP transport, protocol ve
 
 ## Connect an assistant
 
-Requirements: WordPress 6.9 or later, HTTPS, Dealroot installed and activated.
+Requirements: WordPress 6.9 or later, HTTPS, pretty permalinks, Dealroot 1.2.0 or later.
 
-1. Copy the MCP address from **Leads → Settings → AI assistant**. It looks like `https://example.com/wp-json/dealroot/v1/mcp`.
-2. Create an application password under **Users → Profile → Application passwords**.
-3. Build the sign-in header: `printf 'user:xxxx xxxx xxxx xxxx xxxx xxxx' | base64` → `Authorization: Basic <result>`.
+Copy the MCP address from **Leads → Settings → AI assistant**. It looks like `https://example.com/wp-json/dealroot/v1/mcp`. Assistants sign in with **OAuth**: you sign in to WordPress and click **Allow**, the assistant gets a token for the MCP address only.
+
+### claude.ai and Claude Desktop
+
+*Settings → Connectors → Add custom connector*, paste the address, click *Connect* and allow Claude.
+
+### ChatGPT
+
+With developer mode on (*Settings → Apps & Connectors → Advanced*), create a connector with the address and OAuth.
 
 ### Claude Code
 
 ```sh
-claude mcp add --transport http dealroot https://example.com/wp-json/dealroot/v1/mcp --header "Authorization: Basic BASE64"
+claude mcp add --transport http dealroot https://example.com/wp-json/dealroot/v1/mcp
 ```
 
-### Claude Desktop
-
-Through the `mcp-remote` helper (Node.js), in *Settings → Developer → Edit Config*:
-
-```json
-{
-  "mcpServers": {
-    "dealroot": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://example.com/wp-json/dealroot/v1/mcp", "--header", "Authorization:${DEALROOT_AUTH}"],
-      "env": { "DEALROOT_AUTH": "Basic BASE64" }
-    }
-  }
-}
-```
+Then `/mcp` → *dealroot* → sign in.
 
 ### Cursor
 
-`~/.cursor/mcp.json`:
+`~/.cursor/mcp.json`, then *Connect* in the MCP settings:
 
 ```json
 {
   "mcpServers": {
-    "dealroot": {
-      "url": "https://example.com/wp-json/dealroot/v1/mcp",
-      "headers": { "Authorization": "Basic BASE64" }
-    }
+    "dealroot": { "url": "https://example.com/wp-json/dealroot/v1/mcp" }
   }
 }
 ```
@@ -79,20 +68,28 @@ Through the `mcp-remote` helper (Node.js), in *Settings → Developer → Edit C
 ```json
 {
   "servers": {
-    "dealroot": {
-      "type": "http",
-      "url": "https://example.com/wp-json/dealroot/v1/mcp",
-      "headers": { "Authorization": "Basic BASE64" }
-    }
+    "dealroot": { "type": "http", "url": "https://example.com/wp-json/dealroot/v1/mcp" }
   }
 }
 ```
 
-The browser connectors of claude.ai and ChatGPT sign in with OAuth, which Dealroot does not offer yet.
+### Application password
+
+For scripts and clients without OAuth: create an application password under **Users → Profile → Application passwords** and send `Authorization: Basic <base64 of user:application-password>`.
+
+## How the sign-in works
+
+Dealroot is its own OAuth 2.1 authorization server, as the MCP authorization spec asks:
+
+- Protected resource metadata (RFC 9728) at `/wp-json/dealroot/v1/oauth-protected-resource` and `/.well-known/oauth-protected-resource`; a 401 from the MCP address points to it in `WWW-Authenticate`.
+- Authorization server metadata (RFC 8414 and OpenID discovery paths).
+- Client ID metadata documents and dynamic client registration (RFC 7591).
+- Authorization code with PKCE (S256 only), `iss` in the response, resource indicators (RFC 8707).
+- Access tokens for one hour, refresh tokens that change with every use, revocation (RFC 7009). Only hashes of tokens are stored.
 
 ## Security
 
-The assistant works with the permissions of the WordPress user whose application password it uses: only users who may see leads can read them, only users who may manage leads can change them. Revoke the application password to disconnect at once. Dealroot sends nothing anywhere by itself; it only answers when the assistant asks.
+The assistant works with the permissions of the WordPress user who allowed it: only users who may see leads can connect and read them, only users who may manage leads can change them. Connected assistants are listed in the AI assistant settings with a *Disconnect* button. Dealroot sends nothing anywhere by itself; it only answers when the assistant asks.
 
 ## What else Dealroot does
 
