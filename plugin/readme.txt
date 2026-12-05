@@ -69,6 +69,8 @@ Short how-to videos on the [Dealroot YouTube channel](https://www.youtube.com/@d
 
 * [Track UTM parameters and gclid in Contact Form 7](https://www.youtube.com/watch?v=DToD4FHOcpE)
 * [Track UTM parameters and gclid in WPForms](https://www.youtube.com/watch?v=CQN2hfYBO_o)
+* [Track UTM parameters and gclid in Gravity Forms](https://www.youtube.com/watch?v=Ui5DY_5ofd8)
+* [Track UTM parameters and gclid in Elementor Pro forms](https://www.youtube.com/watch?v=t2ep9aILDz8)
 * [See the Google Ads keyword of every lead](https://www.youtube.com/watch?v=nL99fhhObZo)
 * [Send won leads to Google Ads as offline conversions](https://www.youtube.com/watch?v=I7x5GIK5Fak)
 * [Track phone and WhatsApp clicks by ad and campaign](https://www.youtube.com/watch?v=ow8mXiRjW94)
