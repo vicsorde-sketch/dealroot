@@ -9,6 +9,7 @@ namespace Dealroot\Forms;
 
 use Dealroot\Attribution;
 use Dealroot\Capture;
+use Dealroot\Mail_Tags;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -82,6 +83,13 @@ class Gravity_Forms extends Integration {
 		}
 
 		Capture::submission( self::key(), (string) ( $form['id'] ?? '' ), (string) ( $form['title'] ?? '' ), $fields );
+
+		// Gravity Forms may send the notifications later in the background, without the visitor's
+		// request, so the source is kept with the entry for the merge tag.
+		$attribution = Attribution::from_request();
+		if ( ! empty( $attribution['first'] ) && ! empty( $entry['id'] ) && function_exists( 'gform_update_meta' ) ) {
+			gform_update_meta( (int) $entry['id'], 'dealroot_attribution', Attribution::summary_text() );
+		}
 	}
 
 	/**
@@ -116,7 +124,19 @@ class Gravity_Forms extends Integration {
 			return $text;
 		}
 
-		$summary = Attribution::summary_text();
+		$attribution = Attribution::from_request();
+		$summary     = '';
+
+		if ( empty( $attribution['first'] ) && ! empty( $entry['id'] ) && function_exists( 'gform_get_meta' ) ) {
+			$summary = (string) gform_get_meta( (int) $entry['id'], 'dealroot_attribution' );
+		}
+
+		if ( '' === $summary ) {
+			$summary = Attribution::summary_text();
+		}
+
+		Mail_Tags::placed();
+
 		if ( 'html' === $format ) {
 			$summary = nl2br( esc_html( $summary ) );
 		}

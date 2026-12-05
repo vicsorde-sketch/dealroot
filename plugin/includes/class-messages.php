@@ -629,7 +629,7 @@ class Messages {
 					</div>
 					<?php $first = self::text_of( (array) json_decode( (string) $lead->fields, true ), (array) $lead ); ?>
 					<?php if ( '' !== $first ) : ?>
-						<div class="dealroot-thread__body"><?php echo nl2br( esc_html( wp_html_excerpt( $first, 600, '…' ) ) ); ?></div>
+						<div class="dealroot-thread__body"><?php echo nl2br( esc_html( mb_strlen( $first ) > 600 ? rtrim( mb_substr( $first, 0, 600 ) ) . '…' : $first ) ); // The lines as written, e.g. of a conversation in a chat. ?></div>
 					<?php endif; ?>
 					<p class="dealroot-thread__more"><a href="#dealroot-submission"><?php esc_html_e( 'See the enquiry', 'dealroot' ); ?></a></p>
 				</li>

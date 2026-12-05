@@ -9,6 +9,7 @@ namespace Dealroot\Forms;
 
 use Dealroot\Attribution;
 use Dealroot\Capture;
+use Dealroot\Mail_Tags;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -129,6 +130,9 @@ class Contact_Form_7 extends Integration {
 		switch ( $name ) {
 			case '_dealroot_attribution':
 				$text = Attribution::summary_text();
+
+				Mail_Tags::placed();
+
 				return $html ? nl2br( esc_html( $text ) ) : $text;
 			case '_dealroot_channel':
 				return Attribution::channel_label( $columns['channel'] );

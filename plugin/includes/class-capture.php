@@ -86,6 +86,9 @@ class Capture {
 		 */
 		$data = apply_filters( 'dealroot_lead_data', $data, $fields, $attribution );
 
+		// For a notification the form plugin sends later, in the background.
+		Mail_Tags::remember( (string) ( $data['email'] ?? '' ), (string) ( $data['phone'] ?? '' ) );
+
 		// The same person writing again while their enquiry is open: a message of that lead.
 		$open = Messages::open_lead( $data );
 

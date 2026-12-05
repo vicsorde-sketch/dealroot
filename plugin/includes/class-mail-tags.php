@@ -17,6 +17,14 @@ defined( 'ABSPATH' ) || exit;
 class Mail_Tags {
 
 	/**
+	 * Transient with the sources of the latest submissions, for notifications that a form plugin
+	 * sends later from a background task, when the visitor's request is long gone.
+	 *
+	 * @var string
+	 */
+	const RECENT = 'dealroot_recent_sources';
+
+	/**
 	 * Emails Dealroot sends itself, which already say where the lead came from.
 	 *
 	 * @var int
@@ -31,10 +39,41 @@ class Mail_Tags {
 	private static $placed = false;
 
 	/**
+	 * Whether WooCommerce is sending one of its emails right now.
+	 *
+	 * @var bool
+	 */
+	private static $shop = false;
+
+	/**
 	 * Hooks.
 	 */
 	public function register() {
 		add_filter( 'wp_mail', array( $this, 'replace' ) );
+
+		// WooCommerce loads its emails on many requests without sending one, so only the
+		// email it is sending counts, from the moment it hands it over until it is sent.
+		add_filter( 'woocommerce_mail_callback_params', array( $this, 'shop_mail_starts' ) );
+		add_action( 'woocommerce_email_sent', array( $this, 'shop_mail_ends' ) );
+	}
+
+	/**
+	 * Notes that WooCommerce is about to send one of its emails.
+	 *
+	 * @param array $params Arguments WooCommerce passes to wp_mail().
+	 * @return array Unchanged.
+	 */
+	public function shop_mail_starts( $params ) {
+		self::$shop = true;
+
+		return $params;
+	}
+
+	/**
+	 * Notes that WooCommerce has sent its email.
+	 */
+	public function shop_mail_ends() {
+		self::$shop = false;
 	}
 
 	/**
@@ -62,6 +101,82 @@ class Mail_Tags {
 	}
 
 	/**
+	 * Keeps the source of a submission for an hour, found again by the email address or phone
+	 * number of the visitor in a notification sent later, e.g. by Gravity Forms in the background.
+	 *
+	 * @param string $email Email address of the visitor.
+	 * @param string $phone Phone number of the visitor.
+	 */
+	public static function remember( $email, $phone ) {
+		$values = array();
+
+		foreach ( Form_Fields::values() as $key => $value ) {
+			if ( 0 === strpos( $key, 'dealroot_' ) && '' !== (string) $value ) {
+				$values[ $key ] = (string) $value;
+			}
+		}
+
+		$email = strtolower( trim( (string) $email ) );
+		$email = is_email( $email ) ? $email : '';
+		$phone = (string) preg_replace( '/\D+/', '', (string) $phone );
+		$phone = strlen( $phone ) >= 7 ? $phone : '';
+
+		if ( empty( $values['dealroot_attribution'] ) || ( '' === $email && '' === $phone ) ) {
+			return;
+		}
+
+		$now    = time();
+		$recent = array();
+
+		foreach ( (array) get_transient( self::RECENT ) as $item ) {
+			if ( is_array( $item ) && $now - (int) ( $item['t'] ?? 0 ) < HOUR_IN_SECONDS ) {
+				$recent[] = $item;
+			}
+		}
+
+		$recent[] = array(
+			'e' => $email,
+			'p' => $phone,
+			'v' => $values,
+			't' => $now,
+		);
+
+		set_transient( self::RECENT, array_slice( $recent, -20 ), HOUR_IN_SECONDS );
+	}
+
+	/**
+	 * Finds the source of a recent submission whose visitor the email is about.
+	 *
+	 * @param array $mail wp_mail() arguments.
+	 * @return array Values of the tags and the address of the visitor, both empty if none matches.
+	 */
+	private static function recall( array $mail ) {
+		$recent = get_transient( self::RECENT );
+
+		if ( ! is_array( $recent ) || ! $recent ) {
+			return array( array(), '' );
+		}
+
+		$text   = strtolower( html_entity_decode( wp_strip_all_tags( (string) ( $mail['message'] ?? '' ) ), ENT_QUOTES, 'UTF-8' ) );
+		$digits = (string) preg_replace( '/\D+/', '', $text );
+
+		foreach ( array_reverse( $recent ) as $item ) {
+			if ( ! is_array( $item ) || empty( $item['v'] ) || time() - (int) ( $item['t'] ?? 0 ) >= HOUR_IN_SECONDS ) {
+				continue;
+			}
+
+			$email = (string) ( $item['e'] ?? '' );
+			$phone = (string) ( $item['p'] ?? '' );
+
+			if ( ( '' !== $email && false !== strpos( $text, $email ) ) || ( '' === $email && '' !== $phone && false !== strpos( $digits, $phone ) ) ) {
+				return array( (array) $item['v'], '' !== $email ? $email : $phone );
+			}
+		}
+
+		return array( array(), '' );
+	}
+
+	/**
 	 * Replaces the tags in the message and subject, or adds the source to a form notification.
 	 *
 	 * @param array $mail wp_mail() arguments.
@@ -72,15 +187,27 @@ class Mail_Tags {
 			return $mail;
 		}
 
-		$message = (string) ( $mail['message'] ?? '' );
-		$subject = (string) ( $mail['subject'] ?? '' );
+		$message  = (string) ( $mail['message'] ?? '' );
+		$subject  = (string) ( $mail['subject'] ?? '' );
+		$has_tags = false !== strpos( $message . $subject, '{dealroot_' ) || false !== strpos( $message . $subject, '[dealroot_' );
 
-		if ( false === strpos( $message . $subject, '{dealroot_' ) && false === strpos( $message . $subject, '[dealroot_' ) ) {
-			return Settings::get( 'mail_source' ) ? $this->add_source( $mail ) : $mail;
+		if ( ! $has_tags && ! Settings::get( 'mail_source' ) ) {
+			return $mail;
+		}
+
+		$values  = Form_Fields::values();
+		$visitor = '';
+
+		// A notification sent later, without the visitor's request: the source kept at the submission.
+		if ( empty( $values['dealroot_attribution'] ) ) {
+			list( $values, $visitor ) = self::recall( $mail );
+		}
+
+		if ( ! $has_tags ) {
+			return $this->add_source( $mail, $values, $visitor );
 		}
 
 		$is_html = $this->is_html( $mail );
-		$values  = Form_Fields::values();
 
 		$values['dealroot_attribution'] = $is_html ? nl2br( esc_html( $values['dealroot_attribution'] ?? '' ) ) : ( $values['dealroot_attribution'] ?? '' );
 
@@ -111,13 +238,20 @@ class Mail_Tags {
 	 * Adds where the lead came from below a form's notification to the site's team. Not to the
 	 * visitor, whose own address is in the form, and not to emails that are no form notification.
 	 *
-	 * @param array $mail wp_mail() arguments.
+	 * @param array  $mail    wp_mail() arguments.
+	 * @param array  $values  Values of the tags.
+	 * @param string $visitor Address or phone number of the visitor, when the source was kept from
+	 *                        an earlier request; empty during the submission itself.
 	 * @return array
 	 */
-	private function add_source( array $mail ) {
-		$summary = (string) ( Form_Fields::values()['dealroot_attribution'] ?? '' );
+	private function add_source( array $mail, array $values, $visitor ) {
+		$summary = (string) ( $values['dealroot_attribution'] ?? '' );
 
-		if ( '' === $summary || self::$placed || ! $this->is_form_mail( $mail ) ) {
+		if ( '' === $summary || self::$placed || self::$shop ) {
+			return $mail;
+		}
+
+		if ( '' === $visitor ? ! $this->is_form_mail( $mail ) : $this->is_to( $mail, $visitor ) ) {
 			return $mail;
 		}
 
@@ -150,7 +284,7 @@ class Mail_Tags {
 
 		$script = isset( $_SERVER['SCRIPT_NAME'] ) ? basename( sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ) ) ) : '';
 
-		if ( in_array( $script, array( 'wp-login.php', 'wp-comments-post.php', 'wp-signup.php', 'wp-activate.php' ), true ) || did_action( 'woocommerce_email' ) || ( is_admin() && ! wp_doing_ajax() ) ) {
+		if ( in_array( $script, array( 'wp-login.php', 'wp-comments-post.php', 'wp-signup.php', 'wp-activate.php' ), true ) || self::$shop || ( is_admin() && ! wp_doing_ajax() ) ) {
 			return false;
 		}
 
@@ -172,6 +306,19 @@ class Mail_Tags {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Whether the email goes to the given address.
+	 *
+	 * @param array  $mail    wp_mail() arguments.
+	 * @param string $address Email address.
+	 * @return bool
+	 */
+	private function is_to( array $mail, $address ) {
+		$to = is_array( $mail['to'] ?? '' ) ? implode( ',', $mail['to'] ) : (string) ( $mail['to'] ?? '' );
+
+		return false !== stripos( $to, (string) $address );
 	}
 
 	/**

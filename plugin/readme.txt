@@ -4,7 +4,7 @@ Tags: utm, lead tracking, attribution, gclid, google ads
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -229,6 +229,12 @@ Dealroot does not add Clarity. If the Clarity tag is already on a page, visits i
 6. Settings in sections, with switches.
 
 == Changelog ==
+
+= 1.3.3 =
+* Fix: with WooCommerce active, "Source in your forms" added nothing to the notifications of forms that are sent without reloading the page, such as Elementor Forms, Contact Form 7 or WPForms with AJAX. WooCommerce loads its emails on these requests, and Dealroot took every email for one of the shop's.
+* Fix: notifications that a form plugin sends later in the background, such as Gravity Forms with background notifications switched on, now show the source too: below the email and in the {dealroot_attribution} merge tag.
+* Fix: the source is no longer added a second time below a notification that already shows it through [_dealroot_attribution] in Contact Form 7 or {dealroot_attribution} in Gravity Forms.
+* Fix: the conversation of a lead keeps the line breaks of the first message, e.g. of a chat.
 
 = 1.3.2 =
 * Fix: abandoned carts that a shop keeps as a post type of their own, e.g. "Abandoned orders", are no longer taken for orders.
