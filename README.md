@@ -84,7 +84,7 @@ claude mcp add dealroot -- ssh example.com wp --path=/var/www/html eval-file dea
 
 ### Try it in Docker
 
-The [`Dockerfile`](Dockerfile) builds a throwaway WordPress on SQLite with Dealroot from WordPress.org and starts the server over stdio. It has no leads, so it is for trying the tools, not for your data.
+The [`Dockerfile`](Dockerfile) builds a throwaway WordPress on SQLite with the plugin from this repository and starts the server over stdio. It has no leads, so it is for trying the tools, not for your data.
 
 ```sh
 docker build -t dealroot-mcp https://github.com/vicsorde-sketch/dealroot.git
@@ -118,7 +118,12 @@ The assistant works with the permissions of the WordPress user who allowed it: o
 
 ## Source code
 
-The free plugin is open source under GPL-2.0-or-later and published on WordPress.org. Browse it on [plugins.trac.wordpress.org/browser/dealroot/trunk](https://plugins.trac.wordpress.org/browser/dealroot/trunk/): the MCP server is in [`includes/class-mcp.php`](https://plugins.trac.wordpress.org/browser/dealroot/trunk/includes/class-mcp.php), the tools in [`includes/class-abilities.php`](https://plugins.trac.wordpress.org/browser/dealroot/trunk/includes/class-abilities.php).
+The whole plugin, MCP server included, is in [`plugin/`](plugin), the same code as on [WordPress.org](https://wordpress.org/plugins/dealroot/) (GPL-2.0-or-later):
+
+- [`plugin/includes/class-mcp.php`](plugin/includes/class-mcp.php): the MCP server — JSON-RPC over streamable HTTP, `initialize`, `tools/list`, `tools/call`
+- [`plugin/includes/class-abilities.php`](plugin/includes/class-abilities.php): the tools, registered as abilities of the WordPress Abilities API
+- [`plugin/includes/class-oauth.php`](plugin/includes/class-oauth.php): the OAuth sign-in for assistants
+- [`docker/stdio.php`](docker/stdio.php): the stdio transport through WP-CLI
 
 Questions and ideas: open an issue here or write to hello@dealroot.net.
 

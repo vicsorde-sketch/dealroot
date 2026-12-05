@@ -1,7 +1,7 @@
 # Dealroot's MCP server in a throwaway WordPress, over stdio.
 #
-# WordPress runs on SQLite with the free Dealroot plugin from WordPress.org; the server answers
-# through WP-CLI as the site's administrator. For a real site, run docker/stdio.php there instead:
+# WordPress runs on SQLite with the Dealroot plugin from plugin/ in this repository; the server
+# answers through WP-CLI as the site's administrator. For a real site, run docker/stdio.php there instead:
 #   ssh example.com wp --path=/var/www/html eval-file stdio.php --user=admin
 FROM php:8.3-cli-bookworm
 
@@ -23,9 +23,11 @@ RUN wp --allow-root core download --skip-content \
 	&& wp --allow-root config create --dbname=wordpress --dbuser=wordpress --dbpass=wordpress --skip-check \
 	&& wp --allow-root core install --url=http://localhost --title="Dealroot demo" --admin_user=admin \
 		--admin_email=admin@example.com --admin_password="$(head -c 18 /dev/urandom | base64)" --skip-email \
-	&& wp --allow-root plugin install dealroot --activate \
 	&& rm -f /tmp/sqlite.zip
 
+COPY plugin /srv/wordpress/wp-content/plugins/dealroot
 COPY docker/stdio.php /opt/dealroot/stdio.php
+
+RUN wp --allow-root plugin activate dealroot
 
 ENTRYPOINT ["wp", "--allow-root", "--path=/srv/wordpress", "eval-file", "/opt/dealroot/stdio.php", "--user=admin"]
