@@ -4,7 +4,7 @@ Tags: utm, lead tracking, attribution, gclid, google ads
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,9 @@ Short how-to videos on the [Dealroot YouTube channel](https://www.youtube.com/@d
 * [Track UTM parameters and gclid in WPForms](https://www.youtube.com/watch?v=CQN2hfYBO_o)
 * [Track UTM parameters and gclid in Gravity Forms](https://www.youtube.com/watch?v=Ui5DY_5ofd8)
 * [Track UTM parameters and gclid in Elementor Pro forms](https://www.youtube.com/watch?v=t2ep9aILDz8)
+* [Track UTM parameters and gclid in Fluent Forms](https://www.youtube.com/watch?v=aHRs97LCZH0)
+* [Track UTM parameters and gclid in Ninja Forms](https://www.youtube.com/watch?v=snMXcDCWsrk)
+* [Track UTM parameters and gclid in Forminator](https://www.youtube.com/watch?v=wTGSL3jPsKE)
 * [See the Google Ads keyword of every lead](https://www.youtube.com/watch?v=nL99fhhObZo)
 * [Send won leads to Google Ads as offline conversions](https://www.youtube.com/watch?v=I7x5GIK5Fak)
 * [Track phone and WhatsApp clicks by ad and campaign](https://www.youtube.com/watch?v=ow8mXiRjW94)
@@ -231,6 +234,10 @@ Dealroot does not add Clarity. If the Clarity tag is already on a page, visits i
 6. Settings in sections, with switches.
 
 == Changelog ==
+
+= 1.3.4 =
+* Fix: forms of Fluent Forms 6 are recognised in the browser again. Their entries were saved as a form without a form plugin and the form showed up twice on the Forms screen; now they are saved as Fluent Forms leads, with the fields Fluent Forms knows.
+* Fix: the form scan recognises forms of Ninja Forms and MetForm. It listed them as forms without a form plugin, which then saved each enquiry a second time.
 
 = 1.3.3 =
 * Fix: with WooCommerce active, "Source in your forms" added nothing to the notifications of forms that are sent without reloading the page, such as Elementor Forms, Contact Form 7 or WPForms with AJAX. WooCommerce loads its emails on these requests, and Dealroot took every email for one of the shop's.

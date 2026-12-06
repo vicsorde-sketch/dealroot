@@ -722,7 +722,7 @@
 	/*
 	 * Forms without a dedicated integration: <form data-dealroot="Quote request"> or the CSS selector from the settings.
 	 */
-	var HANDLED = '.wpcf7-form, .elementor-form, .wpforms-form, .gform_wrapper form, .frm-show-form, .fluent_form, .ff-el-form, .nf-form-cont form, .forminator-custom-form, .jet-form-builder, .everest-form, .wsf-form, .srfm-form, .metform-form-content, form[id^="happyforms-form-"], .jetpack-contact-form__form, .kb-form, .kb-advanced-form, .uagb-forms-main-form, .otter-form__container, .et_pb_contact_form, .brxe-form, .fl-module-contact-form form, .thrv_lead_generation form, .mc4wp-form, .mailpoet_form, .um-register form, form.checkout, form.woocommerce-cart-form';
+	var HANDLED = '.wpcf7-form, .elementor-form, .wpforms-form, .gform_wrapper form, .frm-show-form, .frm-fluent-form, .fluent_form, .ff-el-form, .nf-form-cont form, .forminator-custom-form, .jet-form-builder, .everest-form, .wsf-form, .srfm-form, .metform-form-content, form[id^="happyforms-form-"], .jetpack-contact-form__form, .kb-form, .kb-advanced-form, .uagb-forms-main-form, .otter-form__container, .et_pb_contact_form, .brxe-form, .fl-module-contact-form form, .thrv_lead_generation form, .mc4wp-form, .mailpoet_form, .um-register form, form.checkout, form.woocommerce-cart-form';
 	var SKIP_TYPES = [ 'password', 'file', 'submit', 'button', 'reset', 'image' ];
 
 	function labelFor( field, form ) {
