@@ -301,6 +301,32 @@ class Notifier {
 	}
 
 	/**
+	 * User name of a bot, e.g. to link to it.
+	 *
+	 * @param string $token Bot token.
+	 * @return string|\WP_Error
+	 */
+	public static function bot_name( $token ) {
+		if ( ! preg_match( '/^\d+:[A-Za-z0-9_-]+$/', (string) $token ) ) {
+			return new \WP_Error( 'dealroot_telegram', __( 'The bot token format is not valid.', 'dealroot' ) );
+		}
+
+		$response = wp_remote_get( 'https://api.telegram.org/bot' . $token . '/getMe', array( 'timeout' => 10 ) );
+
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( empty( $body['ok'] ) || empty( $body['result']['username'] ) ) {
+			return new \WP_Error( 'dealroot_telegram', __( 'Telegram does not know this bot token. Copy it again from @BotFather.', 'dealroot' ) );
+		}
+
+		return sanitize_text_field( (string) $body['result']['username'] );
+	}
+
+	/**
 	 * The chat in which the bot was written to last, from the updates Telegram keeps for a day.
 	 *
 	 * @param string $token Bot token.
@@ -328,7 +354,17 @@ class Notifier {
 			return new \WP_Error( 'dealroot_telegram', $body['description'] ?? __( 'Unknown Telegram error.', 'dealroot' ) );
 		}
 
-		foreach ( array_reverse( (array) ( $body['result'] ?? array() ) ) as $update ) {
+		$updates = array_reverse( (array) ( $body['result'] ?? array() ) );
+
+		// The Start button from the link in Dealroot comes first, then whatever was written last.
+		usort(
+			$updates,
+			static function ( $a, $b ) {
+				return (int) ( 0 === strpos( (string) ( $b['message']['text'] ?? '' ), '/start dealroot' ) ) - (int) ( 0 === strpos( (string) ( $a['message']['text'] ?? '' ), '/start dealroot' ) );
+			}
+		);
+
+		foreach ( $updates as $update ) {
 			foreach ( array( 'message', 'channel_post', 'my_chat_member', 'edited_message' ) as $kind ) {
 				$chat = $update[ $kind ]['chat'] ?? null;
 

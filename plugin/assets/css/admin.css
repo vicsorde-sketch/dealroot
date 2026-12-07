@@ -3484,6 +3484,28 @@ body.dealroot-screen #screen-meta-links {
 	margin-bottom: 14px;
 }
 
+/* Daily download by Google Ads, below the manual file. */
+.dealroot-guide__auto {
+	margin-top: 14px;
+	padding: 12px 0 14px;
+	border-top: 1px solid var(--dr-line);
+}
+
+.dealroot-guide__auto ol {
+	margin: 4px 0 10px;
+	padding-inline-start: 22px;
+}
+
+.dealroot-guide__auto .dealroot-copy {
+	display: flex;
+	flex-wrap: nowrap;
+}
+
+.dealroot-guide__auto .dealroot-copy .large-text {
+	flex: 1;
+	min-width: 0;
+}
+
 .dealroot-copy {
 	display: inline-flex;
 	flex-wrap: wrap;
@@ -7623,6 +7645,19 @@ body.dealroot-screen #screen-meta-links {
 	margin: 0;
 }
 
+/* The offer to set the site's time zone to the one of the browser. */
+.dealroot-time-zone {
+	border-left: 4px solid var(--dr-marker, #d9a400);
+}
+
+.dealroot-time-zone__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin: 0;
+}
+
 /* The device of a lead in the list. */
 .dealroot-with-device .dealroot-device-icon {
 	margin-right: 4px;
@@ -8006,4 +8041,27 @@ body.dealroot-screen #screen-meta-links {
 .dealroot-models a span {
 	color: var(--dr-sage);
 	font-size: 12px;
+}
+
+/* Telegram: the link to the bot and the state of the connection. */
+.dealroot-telegram-connect {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin-top: 8px;
+}
+
+.dealroot-telegram-connect[hidden],
+.dealroot-telegram-connect [hidden] {
+	display: none !important;
+}
+
+.dealroot-telegram-connect__status.is-ok {
+	color: var(--dr-forest, #0e4a37);
+	font-weight: 600;
+}
+
+.dealroot-telegram-connect__status.is-error {
+	color: #b32d2e;
 }

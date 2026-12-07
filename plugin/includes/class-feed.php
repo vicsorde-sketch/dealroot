@@ -20,9 +20,14 @@ defined( 'ABSPATH' ) || exit;
 class Feed {
 
 	const OPTION = 'dealroot_feed_key';
-	const ROUTE  = '/feed/(?P<name>leads|daily)';
+	const ROUTE  = '/feed/(?P<name>leads|daily|google-ads)';
 	const ACTION = 'dealroot_feed_new_key';
 	const LIMIT  = 20000;
+
+	/**
+	 * When Google Ads last downloaded its file, and how many conversions it held.
+	 */
+	const GOOGLE_FETCHED = 'dealroot_feed_google_fetched';
 
 	/**
 	 * Hooks.
@@ -31,6 +36,21 @@ class Feed {
 		add_action( 'rest_api_init', array( $this, 'routes' ) );
 		add_filter( 'rest_pre_serve_request', array( $this, 'serve_csv' ), 10, 4 );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'new_key' ) );
+		add_filter( 'application_password_is_api_request', array( $this, 'no_login' ) );
+	}
+
+	/**
+	 * Google Ads may send a user name and password with its download. The key in the address is
+	 * the credential here, so WordPress does not try them as an application password, which would
+	 * turn the download away.
+	 *
+	 * @param bool $is_api Whether the request may log in with an application password.
+	 * @return bool
+	 */
+	public function no_login( $is_api ) {
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+
+		return false !== strpos( $uri, Rest_Api::NAMESPACE_V1 . '/feed/' ) || false !== strpos( rawurldecode( $uri ), Rest_Api::NAMESPACE_V1 . '/feed/' ) ? false : $is_api;
 	}
 
 	/**
@@ -116,6 +136,26 @@ class Feed {
 	 * @return \WP_REST_Response
 	 */
 	public function feed( \WP_REST_Request $request ) {
+		if ( 'google-ads' === $request->get_param( 'name' ) ) {
+			$rows     = self::google_ads();
+			$response = new \WP_REST_Response( self::google_ads_csv( $rows ) );
+			$response->header( 'Content-Type', 'text/csv; charset=utf-8' );
+			$response->header( 'Content-Disposition', 'inline; filename="dealroot-google-ads.csv"' );
+			$response->header( 'Cache-Control', 'no-store' );
+			$response->header( 'X-Robots-Tag', 'noindex' );
+
+			update_option(
+				self::GOOGLE_FETCHED,
+				array(
+					'at'   => time(),
+					'rows' => count( $rows ),
+				),
+				false
+			);
+
+			return $response;
+		}
+
 		$period = (string) $request->get_param( 'period' );
 		$rows   = 'daily' === $request->get_param( 'name' ) ? self::daily( $period ) : self::leads( $period );
 
@@ -174,25 +214,100 @@ class Feed {
 			$lines[] = array_values( $row );
 		}
 
-		$out = '';
+		return implode( '', array_map( array( __CLASS__, 'csv_line' ), $lines ) );
+	}
 
-		foreach ( $lines as $line ) {
-			$cells = array();
+	/**
+	 * One line of CSV.
+	 *
+	 * @param array $line Values.
+	 * @return string
+	 */
+	private static function csv_line( array $line ) {
+		$cells = array();
 
-			foreach ( $line as $value ) {
-				$value = null === $value ? '' : (string) $value;
+		foreach ( $line as $value ) {
+			$value = null === $value ? '' : (string) $value;
 
-				if ( '' !== $value && in_array( $value[0], array( '=', '+', '-', '@' ), true ) && ! is_numeric( $value ) ) {
-					$value = "'" . $value;
-				}
-
-				$cells[] = preg_match( '/[",\r\n]/', $value ) ? '"' . str_replace( '"', '""', $value ) . '"' : $value;
+			if ( '' !== $value && in_array( $value[0], array( '=', '+', '-', '@' ), true ) && ! is_numeric( $value ) ) {
+				$value = "'" . $value;
 			}
 
-			$out .= implode( ',', $cells ) . "\r\n";
+			$cells[] = preg_match( '/[",\r\n]/', $value ) ? '"' . str_replace( '"', '""', $value ) . '"' : $value;
+		}
+
+		return implode( ',', $cells ) . "\r\n";
+	}
+
+	/**
+	 * Won deals of the last 90 days that came from a Google ad click. Google Ads takes clicks up to
+	 * 90 days old and recognises deals it already has, so the same deal in every file is fine.
+	 *
+	 * @return object[]
+	 */
+	public static function google_ads() {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT gclid, won_at, updated_at, value, currency FROM %i WHERE status = 'won' AND gclid <> '' AND created_at >= %s ORDER BY won_at ASC LIMIT %d", Installer::table(), gmdate( 'Y-m-d H:i:s', time() - 90 * DAY_IN_SECONDS ), self::LIMIT ) );
+
+		// Click IDs come from the visitor's browser; anything unusual stays out of the file.
+		return array_values(
+			array_filter(
+				(array) $rows,
+				static function ( $row ) {
+					return 1 === preg_match( '/^[A-Za-z0-9_\-]{1,512}$/', (string) $row->gclid );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Won deals in the template of Google Ads for conversions from clicks.
+	 *
+	 * @param object[] $rows Rows of google_ads().
+	 * @return string
+	 */
+	public static function google_ads_csv( array $rows ) {
+		$name = (string) Settings::get( 'gads_conversion' );
+		$out  = "Parameters:TimeZone=+0000\r\nGoogle Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency\r\n";
+
+		if ( '' === $name ) {
+			return $out;
+		}
+
+		foreach ( $rows as $row ) {
+			$known = null !== $row->value;
+			$out  .= self::csv_line(
+				array(
+					$row->gclid,
+					$name,
+					$row->won_at ? $row->won_at : $row->updated_at,
+					$known ? number_format( (float) $row->value, 2, '.', '' ) : '',
+					$known ? ( '' !== $row->currency ? $row->currency : Settings::get( 'currency' ) ) : '',
+				)
+			);
 		}
 
 		return $out;
+	}
+
+	/**
+	 * When Google Ads last downloaded its file: time and number of deals, or null.
+	 *
+	 * @return array{at: int, rows: int}|null
+	 */
+	public static function google_fetched() {
+		$fetched = get_option( self::GOOGLE_FETCHED );
+
+		if ( ! is_array( $fetched ) || empty( $fetched['at'] ) ) {
+			return null;
+		}
+
+		return array(
+			'at'   => (int) $fetched['at'],
+			'rows' => (int) ( $fetched['rows'] ?? 0 ),
+		);
 	}
 
 	/**

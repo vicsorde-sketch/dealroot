@@ -79,7 +79,7 @@ class Digest {
 	 */
 	public static function send_telegram() {
 		$switched = function_exists( 'switch_to_locale' ) && switch_to_locale( Ai::team_locale() );
-		$text     = Insights::telegram( Insights::week(), Ai_Coach::current() );
+		$text     = Insights::telegram( Insights::week(), Ai_Coach::current( '', DAY_IN_SECONDS ) );
 
 		if ( $switched ) {
 			restore_previous_locale();
@@ -114,7 +114,7 @@ class Digest {
 			'previous' => $previous,
 			'channels' => array_slice( $current, 0, 5, true ),
 			'insights' => Insights::week(),
-			'coach'    => Ai_Coach::current(),
+			'coach'    => Ai_Coach::current( '', DAY_IN_SECONDS ),
 		);
 	}
 

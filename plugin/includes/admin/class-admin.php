@@ -125,6 +125,7 @@ class Admin {
 		( new Live_Page() )->register();
 		( new Setup_Page() )->register();
 		( new Review_Ask() )->register();
+		( new Time_Zone_Check() )->register();
 		add_action( 'in_admin_header', array( $this, 'quiet_notices' ), PHP_INT_MAX );
 		( new Ai_View() )->register();
 
@@ -348,6 +349,11 @@ class Admin {
 			wp_localize_script( 'dealroot-forms', 'dealrootForms', $forms );
 			wp_enqueue_script( 'dealroot-setup', DEALROOT_URL . 'assets/js/setup.js', array(), Plugin::asset_version( 'assets/js/setup.js' ), true );
 			wp_localize_script( 'dealroot-setup', 'dealrootSetup', Setup_Page::script_data() );
+		}
+
+		if ( $hook === $this->setup_hook || $hook === $this->settings_hook ) {
+			wp_enqueue_script( 'dealroot-telegram', DEALROOT_URL . 'assets/js/telegram-connect.js', array(), Plugin::asset_version( 'assets/js/telegram-connect.js' ), true );
+			wp_localize_script( 'dealroot-telegram', 'dealrootTelegram', Setup_Page::telegram_script_data() );
 		}
 
 		if ( $hook === $this->live_hook ) {

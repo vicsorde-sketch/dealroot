@@ -64,6 +64,7 @@ class Setup_Page {
 		add_action( 'wp_ajax_dealroot_setup_check', array( $this, 'ajax_check' ) );
 		add_action( 'wp_ajax_dealroot_setup_chat', array( $this, 'ajax_chat' ) );
 		add_action( 'wp_ajax_dealroot_setup_telegram', array( $this, 'ajax_telegram' ) );
+		add_action( 'wp_ajax_dealroot_setup_bot', array( $this, 'ajax_bot' ) );
 		add_action( 'admin_notices', array( $this, 'notice' ) );
 	}
 
@@ -445,13 +446,89 @@ class Setup_Page {
 			wp_send_json_error( null, 403 );
 		}
 
-		$chat = Notifier::find_chat( self::posted_token() );
+		$token = self::posted_token();
+		$chat  = Notifier::find_chat( $token );
 
 		if ( is_wp_error( $chat ) ) {
 			wp_send_json_error( array( 'message' => $chat->get_error_message() ) );
 		}
 
+		// Found after the Start button in Telegram: saved right away, with a message to the chat.
+		if ( ! empty( $_POST['save'] ) ) {
+			$settings                     = Settings::all();
+			$settings['telegram_token']   = $token;
+			$settings['telegram_chat_id'] = $chat['id'];
+			$settings['telegram_enabled'] = 1;
+			update_option( Settings::OPTION, $settings );
+
+			Notifier::send_telegram(
+				$token,
+				$chat['id'],
+				/* translators: %s: site name. */
+				sprintf( __( 'Dealroot is connected to %s. New leads will appear here.', 'dealroot' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) )
+			);
+
+			$chat['saved'] = true;
+		}
+
 		wp_send_json_success( $chat );
+	}
+
+	/**
+	 * The link to the bot and the state of the connection, filled in by telegram-connect.js once
+	 * a token is pasted.
+	 */
+	public static function telegram_connect() {
+		?>
+		<span class="dealroot-telegram-connect" data-telegram-connect hidden>
+			<a class="button button-primary" href="https://t.me/" target="_blank" rel="noopener noreferrer" hidden></a>
+			<span class="dealroot-telegram-connect__status" data-telegram-status role="status"></span>
+		</span>
+		<?php
+	}
+
+	/**
+	 * Data of telegram-connect.js.
+	 *
+	 * @return array
+	 */
+	public static function telegram_script_data() {
+		return array(
+			'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+			'nonce'     => wp_create_nonce( 'dealroot_setup' ),
+			'checking'  => __( 'Checking the token…', 'dealroot' ),
+			/* translators: %s: user name of the bot, e.g. @BrightwaterLeadsBot */
+			'open'      => __( 'Open %s in Telegram', 'dealroot' ),
+			'press'     => __( 'Press Start there. Dealroot waits for it and connects by itself.', 'dealroot' ),
+			/* translators: %s: name of the Telegram chat */
+			'connected' => __( 'Connected to %s and saved. A message from the bot is in Telegram.', 'dealroot' ),
+			'notFound'  => __( 'No Start from Telegram yet. Press Start in the bot, then paste the token again.', 'dealroot' ),
+			'failed'    => __( 'Something went wrong. Please reload the page and try again.', 'dealroot' ),
+		);
+	}
+
+	/**
+	 * The bot of a token, with the link that opens it in Telegram.
+	 */
+	public function ajax_bot() {
+		check_ajax_referer( 'dealroot_setup', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+
+		$name = Notifier::bot_name( self::posted_token() );
+
+		if ( is_wp_error( $name ) ) {
+			wp_send_json_error( array( 'message' => $name->get_error_message() ) );
+		}
+
+		wp_send_json_success(
+			array(
+				'name' => $name,
+				'link' => 'https://t.me/' . rawurlencode( $name ) . '?start=dealroot',
+			)
+		);
 	}
 
 	/**
@@ -842,13 +919,14 @@ class Setup_Page {
 					);
 					?>
 					<label class="screen-reader-text" for="dealroot-setup-token"><?php esc_html_e( 'Bot token', 'dealroot' ); ?></label>
-					<input type="text" id="dealroot-setup-token" class="regular-text code" name="dealroot[telegram_token]" value="<?php echo esc_attr( $token ); ?>" placeholder="123456789:AA..." autocomplete="off" spellcheck="false">
+					<input type="text" id="dealroot-setup-token" class="regular-text code" name="dealroot[telegram_token]" value="<?php echo esc_attr( $token ); ?>" placeholder="123456789:AA..." autocomplete="off" spellcheck="false" data-telegram-token>
+					<?php self::telegram_connect(); ?>
 				</li>
 				<li>
-					<?php esc_html_e( 'Write any message to your new bot, or add it to a group and write there. Then look for the chat.', 'dealroot' ); ?>
+					<?php esc_html_e( 'Press Start in your bot, and the chat is found by itself. For a group, add the bot to it, write there and look for the chat.', 'dealroot' ); ?>
 					<span class="dealroot-inline">
 						<label class="screen-reader-text" for="dealroot-setup-chat"><?php esc_html_e( 'Chat ID', 'dealroot' ); ?></label>
-						<input type="text" id="dealroot-setup-chat" class="regular-text code" name="dealroot[telegram_chat_id]" value="<?php echo esc_attr( (string) Settings::get( 'telegram_chat_id' ) ); ?>" placeholder="-1001234567890" spellcheck="false">
+						<input type="text" id="dealroot-setup-chat" class="regular-text code" name="dealroot[telegram_chat_id]" value="<?php echo esc_attr( (string) Settings::get( 'telegram_chat_id' ) ); ?>" placeholder="-1001234567890" spellcheck="false" data-telegram-chat>
 						<button type="button" class="button" data-find-chat><?php esc_html_e( 'Find my chat', 'dealroot' ); ?></button>
 						<button type="button" class="button" data-test-telegram><?php esc_html_e( 'Send test message', 'dealroot' ); ?></button>
 					</span>

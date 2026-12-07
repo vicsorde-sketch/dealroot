@@ -34,6 +34,30 @@ class Ai_Coach {
 	 */
 	public function register() {
 		add_action( self::HOOK, array( __CLASS__, 'refresh' ), 10, 1 );
+
+		// The advice speaks about leads, so it goes with them when they are deleted.
+		add_action( 'dealroot_leads_deleted', array( __CLASS__, 'forget' ) );
+	}
+
+	/**
+	 * Drops the advice in every language; it is written again from the leads that are left.
+	 */
+	public static function forget() {
+		delete_option( self::OPTION );
+	}
+
+	/**
+	 * Drops the advice in one language.
+	 *
+	 * @param string $lang Language code.
+	 */
+	private static function forget_lang( $lang ) {
+		$all = get_option( self::OPTION, array() );
+
+		if ( is_array( $all ) && isset( $all['by_lang'][ $lang ] ) ) {
+			unset( $all['by_lang'][ $lang ] );
+			update_option( self::OPTION, $all, false );
+		}
 	}
 
 	/**
@@ -52,10 +76,11 @@ class Ai_Coach {
 	 * The advice in a language, when it is recent. An older one, or one in another language,
 	 * is written again in the background.
 	 *
-	 * @param string $lang Language code, e.g. the one of the screen; '' for the language of the team.
+	 * @param string $lang    Language code, e.g. the one of the screen; '' for the language of the team.
+	 * @param int    $max_age Oldest advice to return, in seconds; 0 for the usual age.
 	 * @return array{advice: string, focus: string, time: int}|null
 	 */
-	public static function current( $lang = '' ) {
+	public static function current( $lang = '', $max_age = 0 ) {
 		if ( ! Ai::enabled() ) {
 			return null;
 		}
@@ -69,7 +94,9 @@ class Ai_Coach {
 			wp_schedule_single_event( time(), self::HOOK, array( $lang ) );
 		}
 
-		if ( '' === (string) ( $stored['advice'] ?? '' ) || (int) ( $stored['time'] ?? 0 ) < time() - 2 * self::KEEP_DAYS * DAY_IN_SECONDS ) {
+		$oldest = time() - ( $max_age > 0 ? (int) $max_age : 2 * self::KEEP_DAYS * DAY_IN_SECONDS );
+
+		if ( '' === (string) ( $stored['advice'] ?? '' ) || (int) ( $stored['time'] ?? 0 ) < $oldest ) {
 			return null;
 		}
 
@@ -91,7 +118,9 @@ class Ai_Coach {
 		$locale = Ai::locale_for( $lang );
 		$facts  = Ai::in_locale( '' !== $locale ? $locale : Ai::team_locale(), array( __CLASS__, 'facts' ) );
 
+		// Too little happened for advice: an older one would speak about a week that is over.
 		if ( count( $facts ) < 2 ) {
+			self::forget_lang( $lang );
 			return false;
 		}
 

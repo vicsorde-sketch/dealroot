@@ -603,7 +603,7 @@ class Settings_Page {
 	 * Telegram section intro.
 	 */
 	public function telegram_intro() {
-		echo '<p>' . esc_html__( 'Create a bot with @BotFather, add it to a chat or group, then paste the token and the chat ID here. @userinfobot shows your personal chat ID.', 'dealroot' ) . '</p>';
+		echo '<p>' . esc_html__( 'Create a bot with @BotFather and paste its token here. Dealroot then shows a link to the bot: press Start there, and the chat is found and saved by itself. For a group, add the bot to it and enter the chat ID.', 'dealroot' ) . '</p>';
 		echo '<p class="description">' . esc_html__( 'With the AI assistant on, the bot also works for you: tell it about a call in a voice message and it becomes a lead, linked to the click on your phone number; say “Müller won, 1,500 euros”, “remind me on Friday about Schmidt” or ask about your numbers; paste or forward a WhatsApp chat or an email and it becomes a lead. Send /help to the bot for examples.', 'dealroot' ) . '</p>';
 	}
 
@@ -842,6 +842,49 @@ class Settings_Page {
 	}
 
 	/**
+	 * The address Google Ads downloads won deals from each day, so nobody has to upload a file.
+	 */
+	private function google_ads_schedule() {
+		$url     = Feed::url( 'google-ads' );
+		$fetched = Feed::google_fetched();
+		?>
+		<div class="dealroot-guide__auto">
+			<p><strong><?php esc_html_e( 'Or let Google Ads fetch the deals by itself every day', 'dealroot' ); ?></strong></p>
+			<ol>
+				<li><?php esc_html_e( 'Go to Goals → Conversions → Uploads, open Schedules and add a schedule. Choose HTTPS as the source and paste the file address.', 'dealroot' ); ?></li>
+				<li><?php esc_html_e( 'If Google asks for a username and password, enter dealroot in both fields – the address itself is the key.', 'dealroot' ); ?></li>
+				<li><?php esc_html_e( 'Choose "Every 24 hours", then "Save and preview". Google lists the conversions it found; new conversion actions accept imports after about six hours.', 'dealroot' ); ?></li>
+			</ol>
+			<p>
+				<label for="dealroot-google-feed"><?php esc_html_e( 'File address', 'dealroot' ); ?></label><br>
+				<span class="dealroot-copy">
+					<input type="text" id="dealroot-google-feed" class="large-text code" readonly value="<?php echo esc_url( $url ); ?>">
+					<button type="button" class="button" data-dealroot-copy="dealroot-google-feed" data-copied="<?php esc_attr_e( 'Copied', 'dealroot' ); ?>"><?php esc_html_e( 'Copy', 'dealroot' ); ?></button>
+				</span>
+			</p>
+			<p class="description"><?php esc_html_e( 'Keep it private: the address works without a password and shows click IDs and deal values.', 'dealroot' ); ?></p>
+			<?php if ( 0 !== strpos( $url, 'https://' ) ) : ?>
+				<p class="description"><strong><?php esc_html_e( 'Google Ads only downloads files from HTTPS addresses. Switch your site to HTTPS first.', 'dealroot' ); ?></strong></p>
+			<?php endif; ?>
+			<p class="description">
+				<?php
+				if ( $fetched ) {
+					printf(
+						/* translators: 1: date and time, 2: number of conversions */
+						esc_html( _n( 'Last downloaded by Google Ads: %1$s, %2$s conversion.', 'Last downloaded by Google Ads: %1$s, %2$s conversions.', $fetched['rows'], 'dealroot' ) ),
+						esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $fetched['at'] ) ),
+						esc_html( number_format_i18n( $fetched['rows'] ) )
+					);
+				} else {
+					esc_html_e( 'Google Ads has not downloaded the file yet.', 'dealroot' );
+				}
+				?>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Conversion names used in the offline conversion exports, with how to set them up.
 	 */
 	public function field_conversion_names() {
@@ -895,12 +938,17 @@ class Settings_Page {
 					<a href="<?php echo esc_url( $platform['url'] ); ?>" target="_blank" rel="noopener"><?php /* translators: %s: Google Ads or Microsoft Advertising */ echo esc_html( sprintf( __( 'Open %s', 'dealroot' ), $platform['title'] ) ); ?></a>
 				</p>
 				<p class="description"><?php esc_html_e( 'The file holds the won deals of the last 90 days that came from an ad click. Upload it again whenever new deals are won; the ad platform recognises deals it already has.', 'dealroot' ); ?></p>
+				<?php
+				if ( 'gads_conversion' === $key ) {
+					$this->google_ads_schedule();
+				}
+				?>
 			</details>
 			<?php
 		}
 
 		if ( ! defined( 'DEALROOT_PRO_VERSION' ) ) {
-			echo '<p class="description">' . esc_html__( 'Dealroot Pro sends won deals to Google Ads, Microsoft Advertising and Meta by itself, without files.', 'dealroot' ) . ' <a href="' . esc_url( 'https://dealroot.net/pricing/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'About Dealroot Pro', 'dealroot' ) . '</a></p>';
+			echo '<p class="description">' . esc_html__( 'Dealroot Pro reports qualified leads and won deals to Google Ads, Microsoft Advertising and Meta right away, with the keywords and the ad spend of each campaign.', 'dealroot' ) . ' <a href="' . esc_url( 'https://dealroot.net/pricing/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'About Dealroot Pro', 'dealroot' ) . '</a></p>';
 		}
 
 		echo '</div>';
@@ -911,10 +959,11 @@ class Settings_Page {
 	 */
 	public function field_telegram_token() {
 		printf(
-			'<input type="text" class="regular-text code" autocomplete="off" name="%1$s[telegram_token]" value="%2$s" placeholder="123456789:AA...">',
+			'<input type="text" class="regular-text code" autocomplete="off" name="%1$s[telegram_token]" value="%2$s" placeholder="123456789:AA..." data-telegram-token>',
 			esc_attr( Settings::OPTION ),
 			esc_attr( Settings::masked_token( Settings::get( 'telegram_token' ) ) )
 		);
+		Setup_Page::telegram_connect();
 	}
 
 	/**
@@ -923,7 +972,7 @@ class Settings_Page {
 	public function field_telegram_chat() {
 		echo '<span class="dealroot-inline">';
 		printf(
-			'<input type="text" class="regular-text code" name="%1$s[telegram_chat_id]" value="%2$s" placeholder="-1001234567890">',
+			'<input type="text" class="regular-text code" name="%1$s[telegram_chat_id]" value="%2$s" placeholder="-1001234567890" data-telegram-chat>',
 			esc_attr( Settings::OPTION ),
 			esc_attr( Settings::get( 'telegram_chat_id' ) )
 		);

@@ -4,7 +4,7 @@ Tags: utm, lead tracking, attribution, gclid, google ads
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.4
+Stable tag: 1.3.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,7 +33,7 @@ When someone sends one of your forms, Dealroot stores the enquiry with how that 
 * **The source in your own forms** – hidden fields such as utm_source, gclid or dealroot_channel are filled when a form is sent, so the source reaches any CRM your form plugin is connected to, and it can be added below the notification emails of every form.
 * **Telegram, Google Sheets and webhooks** – every new lead on your phone, as a row in your own Google Sheet, or in Make, Zapier, n8n or your own system.
 * **WooCommerce and other shops** – paid orders become won deals with their source.
-* **Offline conversions** – won leads exported in the format Google Ads, Microsoft Advertising and Meta import.
+* **Offline conversions** – won deals go to Google Ads by themselves: Google Ads fetches them from your site once a day (scheduled upload). Files for Microsoft Advertising and Meta to import.
 * **Google Tag Manager** – optionally a generate_lead event in the dataLayer for every sent form, with source, campaign and keyword, so your own tags can use it. Works alongside GTM4WP.
 * **Ask your AI assistant** – Claude, ChatGPT and other assistants connect over MCP and answer questions such as "Which campaign brought the most customers last month?". In claude.ai or ChatGPT you add your site as a connector, sign in and allow it.
 * **Privacy** – first-party cookie only, or no cookie at all, optional wait for cookie consent (Google Consent Mode v2, Cookiebot, CookieYes, Complianz, the WP Consent API or your own banner), data retention and the WordPress personal data tools.
@@ -140,7 +140,7 @@ Dealroot counts clicks on phone, WhatsApp, email, Telegram, Viber and map links 
 
 = How do I send won deals to Google Ads? =
 
-Your existing conversions, for example form submissions counted by the Google tag, cannot receive uploaded sales, so you create one more conversion of the type "Import → Track conversions from clicks". Leads → Settings → Sales shows each step and the name to paste, for Google Ads and for Microsoft Advertising. Then use **Export conversions** on the Leads screen and upload the file in Google Ads under Goals → Conversions → Uploads. Dealroot Pro does all of this automatically.
+Your existing conversions, for example form submissions counted by the Google tag, cannot receive uploaded sales, so you create one more conversion of the type "Import → Track conversions from clicks". Leads → Settings → Sales shows each step and the name to paste, for Google Ads and for Microsoft Advertising. Then copy the file address shown there and add it in Google Ads under Goals → Conversions → Uploads → Schedules, with HTTPS as the source: Google Ads fetches your won deals every day by itself. You can also download the file under **Export conversions** on the Leads screen and upload it by hand. Dealroot Pro reports qualified leads and won deals right away through the Google Ads API, with keywords and ad spend.
 
 = The deal closes by phone weeks later. Who tells Dealroot? =
 
@@ -234,6 +234,14 @@ Dealroot does not add Clarity. If the Clarity tag is already on a page, visits i
 6. Settings in sections, with switches.
 
 == Changelog ==
+
+= 1.3.6 =
+* New: Google Ads fetches your won deals by itself once a day. Settings → Sales → Google Ads shows a private file address; add it in Google Ads as a scheduled upload, and every deal you mark as won with a Google click goes to Google Ads as an offline conversion, with its value. No file to download, no account to connect.
+
+= 1.3.5 =
+* New: when the time zone of the site is UTC, or a fixed offset, and you are somewhere else, the overview offers to set the site to your time zone in one click. Otherwise "today" in Dealroot, in the emails and in Telegram starts at midnight UTC rather than at your midnight.
+* Better: Telegram in two steps. Paste the token of your bot, and Dealroot shows a link to it; press Start in Telegram, and the chat is found, saved and greeted by itself. In the setup and in the settings.
+* Fix: the weekly message in Telegram and by email no longer gives advice about leads that were deleted. Advice older than a day is not sent.
 
 = 1.3.4 =
 * Fix: forms of Fluent Forms 6 are recognised in the browser again. Their entries were saved as a form without a form plugin and the form showed up twice on the Forms screen; now they are saved as Fluent Forms leads, with the fields Fluent Forms knows.
