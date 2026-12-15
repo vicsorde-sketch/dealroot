@@ -8,7 +8,7 @@
     "url": "https://github.com/vicsorde-sketch/dealroot",
     "source": "github"
   },
-  "version": "1.5.0",
+  "version": "1.7.0",
   "remotes": [
     {
       "type": "streamable-http",
