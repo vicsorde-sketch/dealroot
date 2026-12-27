@@ -1,29 +1,32 @@
-=== Dealroot – UTM Tracking & Lead Source Attribution for Forms ===
+=== Dealroot – Save Form Entries with UTM & Lead Source for Contact Form 7, WPForms, Elementor, Divi ===
 Contributors: leadwon
-Tags: attribution, utm tracking, lead source, lead tracking, gclid
+Tags: contact form 7 database, contact form entries, utm tracking, lead source, gclid
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Ad attribution and UTM tracking for Contact Form 7, WPForms, Elementor and 20+ form plugins: see which ad, search or campaign brought each lead.
+Saves entries from Contact Form 7, WPForms, Elementor, Divi and 20+ form plugins, and shows which ad, search or campaign brought each person.
 
 == Description ==
 
-Dealroot is an ad attribution, UTM tracking and lead source plugin for WordPress. It saves every enquiry from Contact Form 7, WPForms, Gravity Forms, Elementor forms and 20 more form plugins with its source: UTM parameters, gclid and the other click IDs, the referrer and the landing page.
+Dealroot saves the entries of your forms in WordPress and shows where each person came from. Contact Form 7, WPForms Lite and the Divi contact form do not keep the messages on your site, they send an email: if it ends up in spam or is deleted, the enquiry is gone. With Dealroot every entry stays on your own site, in one list for all your forms, next to its source: UTM parameters, gclid and the other click IDs, the referrer and the landing page.
 
-Most small businesses know how many visitors they get, but not which of them became customers. Dealroot closes that gap without a CRM.
+It starts working when you activate it. There is nothing to add to your forms, no account and no limit on entries. Search and filter the list, open an entry, answer it, or export everything as CSV.
+
+**Coming from CFDB7 or Flamingo?** Dealroot finds the entries they saved in the last 12 months and takes them over with one click. Nothing is deleted there.
 
 https://www.youtube.com/watch?v=WUpZVI_ou2I
 
-When someone sends one of your forms, Dealroot stores the enquiry with how that person found you: the ad, the search engine, the social post or the website that linked to you. Mark the lead as contacted, won or lost with its value, and see which channels earn you money. You do not need to run ads: organic search, social media, AI assistants, newsletters and referrals are tracked from the first visit.
+Most small businesses know how many visitors they get, but not which of them became customers. Dealroot is ad attribution and lead tracking without a CRM: mark an entry as contacted, won or lost with its value, and see which channels earn you money. You do not need to run ads: organic search, social media, AI assistants, newsletters and referrals are tracked from the first visit.
 
 = What you get =
 
+* **All form entries in one place** – saved from Contact Form 7, WPForms, Elementor, Divi and 20 more, also when the notification email could not be sent, with search, filters and CSV export.
 * **Leads to follow up** – an overview of what waits for an answer, every lead in a list or on a board, and a timeline from the first visit to the sale.
-* **Your past year on day one** – form entries and paid WooCommerce orders of the last 12 months, imported with one click, with the source where it is known.
+* **Your past year on day one** – the last 12 months from CFDB7, Flamingo, Gravity Forms, WPForms Pro, Fluent Forms, Forminator, Ninja Forms, Elementor Pro and WooCommerce, imported with one click, with the source where it is known.
 * **25 form plugins and page builders** – a form scan finds every form on your site, also those built without a form plugin.
 * **The source of every enquiry** – UTM parameters and click IDs of Google, Microsoft, Meta, TikTok, LinkedIn and more, the referrer and the landing page, for the first and the latest visit.
 * **Reports with charts** – revenue, enquiries and customers by channel, campaign, page, form, device and city, and how fast you answer, for any period and as a PDF.
@@ -116,6 +119,18 @@ No. Dealroot reads the tracking cookie when a supported form plugin processes a 
 = Do I need Google Ads or another ad account? =
 
 No. The reports show which search engines, social networks, AI assistants, newsletters and websites bring you enquiries and customers, with or without ads. Ad accounts only matter if you want to send won deals back to them.
+
+= How do I save Contact Form 7 entries? =
+
+Activate Dealroot. From then on every message sent through Contact Form 7 is saved under Leads, with all its fields and with the source of the visitor, even when the email fails. Contact Form 7 itself does not store messages, so those sent before can only be shown if CFDB7 or Flamingo kept them.
+
+= Can I move from CFDB7 or Flamingo? =
+
+Yes. When Dealroot finds entries of the last 12 months, the overview offers to import them: date, form and all fields, and for CFDB7 the links to uploaded files. An entry both plugins saved comes in once. The entries stay where they are, and you can keep using both plugins next to Dealroot. If an entry holds hidden UTM fields or a gclid, its source is read from them; for the others the source is not known.
+
+= Are files saved that people attach to a form? =
+
+For Contact Form 7, Dealroot saves the name of the file, and the file itself comes with the email. If you need the files on your server, keep CFDB7 active as well.
 
 = Which forms are saved as leads? =
 
@@ -257,6 +272,10 @@ Dealroot does not add Clarity. If the Clarity tag is already on a page, visits i
 6. Settings in sections, with switches.
 
 == Changelog ==
+
+= 1.9.0 =
+* New: take over your entries from CFDB7. If the plugin saved messages of Contact Form 7 in the last 12 months, the overview offers to import them with one click: date, form, all fields and the links to uploaded files. Hidden UTM fields and a gclid become the source. It works after CFDB7 was switched off too, and an entry that Flamingo also saved comes in once.
+* Fix: a file sent with Contact Form 7 was shown on the lead as a long row of letters and digits. Now you see the name of the file.
 
 = 1.8.0 =
 * New: Jotform. Forms you embed from Jotform become leads with the answers and with the source of the visit: the ad, the campaign, the search or the website that brought the visitor. Scan your site under Leads → Forms, then paste the address shown there into the form at Jotform under Settings → Integrations → WebHooks. The form needs no hidden fields, and it also works when the form opens a thank-you page of your own.

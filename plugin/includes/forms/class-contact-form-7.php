@@ -82,10 +82,16 @@ class Contact_Form_7 extends Integration {
 			}
 		}
 
+		$files  = (array) $submission->uploaded_files();
 		$fields = array();
 		foreach ( $posted as $name => $value ) {
 			if ( ! isset( $types[ $name ] ) ) {
 				continue;
+			}
+
+			// CF7 posts a checksum in place of the file. The name says which file is in the email.
+			if ( 'file' === $types[ $name ] ) {
+				$value = array_map( 'wp_basename', (array) ( $files[ $name ] ?? array() ) );
 			}
 
 			$fields[] = array(

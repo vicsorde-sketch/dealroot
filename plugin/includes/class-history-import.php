@@ -14,8 +14,8 @@ defined( 'ABSPATH' ) || exit;
  * recorded. Dealroot reads those of the last twelve months once, when the owner asks for it, so
  * the reports show a year on the first day instead of an empty screen.
  *
- * - Entries of Flamingo (Contact Form 7), Gravity Forms, WPForms, Fluent Forms, Forminator,
- *   Ninja Forms and Elementor Pro become leads with their date, form and fields.
+ * - Entries of Flamingo and CFDB7 (Contact Form 7), Gravity Forms, WPForms, Fluent Forms,
+ *   Forminator, Ninja Forms and Elementor Pro become leads with their date, form and fields.
  * - Their source is what the entry itself says: hidden fields such as utm_source or gclid, and
  *   campaign parameters in the address of the page it was sent from. Without either, the lead
  *   stays "Not tracked", as Dealroot cannot know more.
@@ -66,6 +66,13 @@ class History_Import {
 	const COUNTED = 'dealroot_history_counted';
 
 	/**
+	 * Plugins that keep the entries of another form plugin, whose leads are its leads.
+	 *
+	 * @var array<string, string>
+	 */
+	const KEPT_FOR = array( 'cfdb7' => 'cf7' );
+
+	/**
 	 * Hooks.
 	 */
 	public function register() {
@@ -83,6 +90,7 @@ class History_Import {
 	 */
 	public static function sources() {
 		return array(
+			'cfdb7'        => 'Contact Form 7 (CFDB7)',
 			'cf7'          => 'Contact Form 7',
 			'gravityforms' => 'Gravity Forms',
 			'wpforms'      => 'WPForms',
@@ -324,6 +332,13 @@ class History_Import {
 	 * @param array<string, int> $counts Entries per source.
 	 */
 	private static function offer_panel( array $counts ) {
+		// CFDB7 and Flamingo hold the same messages when both are active: count them once.
+		foreach ( self::KEPT_FOR as $extra => $plugin ) {
+			if ( isset( $counts[ $extra ], $counts[ $plugin ] ) ) {
+				unset( $counts[ $counts[ $extra ] < $counts[ $plugin ] ? $extra : $plugin ] );
+			}
+		}
+
 		$names   = self::sources();
 		$orders  = (int) ( $counts['woocommerce'] ?? 0 );
 		$entries = array_sum( $counts ) - $orders;
@@ -463,13 +478,19 @@ class History_Import {
 
 		$contact = Capture::contact_of( $fields );
 		$date    = (string) $row['date'];
+		$plugin  = self::KEPT_FOR[ $key ] ?? $key;
+
+		// Two plugins that keep the same message, e.g. Flamingo and CFDB7, may note it a moment apart.
+		$apart = in_array( $plugin, self::KEPT_FOR, true ) ? 5 : 0;
+		$sent  = (int) strtotime( $date . ' UTC' );
 
 		$exists = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				'SELECT id FROM %i WHERE form_plugin = %s AND created_at = %s AND email = %s LIMIT 1',
+				'SELECT id FROM %i WHERE form_plugin = %s AND created_at BETWEEN %s AND %s AND email = %s LIMIT 1',
 				Installer::table(),
-				$key,
-				$date,
+				$plugin,
+				gmdate( 'Y-m-d H:i:s', $sent - $apart ),
+				gmdate( 'Y-m-d H:i:s', $sent + $apart ),
 				$contact['email']
 			)
 		);
@@ -505,7 +526,7 @@ class History_Import {
 			$columns,
 			$contact,
 			array(
-				'form_plugin' => $key,
+				'form_plugin' => $plugin,
 				'form_id'     => mb_substr( (string) $row['form_id'], 0, 64 ),
 				'form_name'   => mb_substr( sanitize_text_field( (string) $row['form_name'] ), 0, 191 ),
 				'fields'      => wp_json_encode( $fields ),
@@ -596,6 +617,8 @@ class History_Import {
 	private static function until( $key ) {
 		global $wpdb;
 
+		$key = self::KEPT_FOR[ $key ] ?? $key;
+
 		$first = (string) $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT MIN(created_at) FROM %i WHERE form_plugin IN (%s, %s)',
@@ -664,6 +687,16 @@ class History_Import {
 						$until
 					)
 				);
+
+			case 'cfdb7':
+				$table = $wpdb->prefix . 'db7_forms';
+
+				// The table stays when the plugin is switched off, so moving over works then too.
+				if ( ! self::table_exists( $table ) ) {
+					return 0;
+				}
+
+				return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE form_date BETWEEN %s AND %s', $table, self::local( $since ), self::local( $until ) ) );
 
 			case 'gravityforms':
 				$table = $wpdb->prefix . 'gf_entry';
@@ -747,6 +780,8 @@ class History_Import {
 		switch ( $key ) {
 			case 'cf7':
 				return self::flamingo( $cursor, $until );
+			case 'cfdb7':
+				return self::cfdb7( $cursor, $until );
 			case 'gravityforms':
 				return self::gravity( $cursor, $until );
 			case 'wpforms':
@@ -795,11 +830,18 @@ class History_Import {
 			$fields = array();
 
 			foreach ( is_array( $names ) ? array_keys( $names ) : array() as $name ) {
+				$value = get_post_meta( $id, '_field_' . $name, true );
+
+				// Of a file, Flamingo only keeps a checksum.
+				if ( is_string( $value ) && preg_match( '/^[0-9a-f]{64}$/', $value ) ) {
+					continue;
+				}
+
 				$fields[] = array(
 					'label' => self::label( (string) $name ),
 					'name'  => (string) $name,
 					'type'  => '',
-					'value' => get_post_meta( $id, '_field_' . $name, true ),
+					'value' => $value,
 				);
 			}
 
@@ -809,7 +851,7 @@ class History_Import {
 
 			foreach ( is_array( $terms ) ? $terms : array() as $term ) {
 				if ( $term->parent || '' === $form ) {
-					$form = (string) $term->name;
+					$form = html_entity_decode( (string) $term->name, ENT_QUOTES, 'UTF-8' );
 				}
 			}
 
@@ -820,6 +862,74 @@ class History_Import {
 				'form_name' => $form,
 				'fields'    => $fields,
 				'url'       => is_array( $meta ) ? (string) ( $meta['url'] ?? '' ) : '',
+			);
+		}
+
+		return $rows;
+	}
+
+	/**
+	 * Contact Form 7, as saved by CFDB7: local times, and all fields of a message in one
+	 * serialized array.
+	 *
+	 * @param int    $cursor Last entry ID read.
+	 * @param string $until  UTC time.
+	 * @return array[]
+	 */
+	private static function cfdb7( $cursor, $until ) {
+		global $wpdb;
+
+		$entries = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT form_id, form_post_id, form_value, form_date FROM %i WHERE form_id > %d AND form_date BETWEEN %s AND %s ORDER BY form_id ASC LIMIT %d',
+				$wpdb->prefix . 'db7_forms',
+				$cursor,
+				self::local( self::since() ),
+				self::local( $until ),
+				self::BATCH
+			)
+		);
+
+		$uploads = wp_upload_dir( null, false );
+		$folder  = trailingslashit( (string) $uploads['baseurl'] ) . 'cfdb7_uploads/';
+		$rows    = array();
+
+		foreach ( $entries as $entry ) {
+			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged -- The format of CFDB7; no objects are created.
+			$saved  = @unserialize( (string) $entry->form_value, array( 'allowed_classes' => false ) );
+			$fields = array();
+
+			foreach ( is_array( $saved ) ? $saved : array() as $name => $value ) {
+				$name = (string) $name;
+
+				if ( 'cfdb7_status' === $name ) {
+					continue;
+				}
+
+				$value = is_array( $value ) ? implode( ', ', array_filter( $value, 'is_scalar' ) ) : $value;
+				$value = is_scalar( $value ) ? html_entity_decode( (string) $value, ENT_QUOTES, 'UTF-8' ) : '';
+
+				// Uploaded files are kept in a folder of CFDB7, under the name in the entry.
+				if ( 'cfdb7_file' === substr( $name, -10 ) ) {
+					$name  = substr( $name, 0, -10 );
+					$value = '' !== $value ? $folder . rawurlencode( $value ) : '';
+				}
+
+				$fields[] = array(
+					'label' => self::label( $name ),
+					'name'  => $name,
+					'type'  => '',
+					'value' => $value,
+				);
+			}
+
+			$rows[] = array(
+				'id'        => (int) $entry->form_id,
+				'date'      => get_gmt_from_date( (string) $entry->form_date ),
+				'form_id'   => (string) $entry->form_post_id,
+				'form_name' => html_entity_decode( get_the_title( (int) $entry->form_post_id ), ENT_QUOTES, 'UTF-8' ),
+				'fields'    => $fields,
+				'url'       => '',
 			);
 		}
 
@@ -1409,7 +1519,9 @@ class History_Import {
 	 * @return string
 	 */
 	private static function label( $name ) {
-		$label = trim( (string) preg_replace( '/[-_]+/', ' ', (string) preg_replace( '/-\d+$/', '', $name ) ) );
+		// "your-email-123" of Contact Form 7 reads "Email", as in the leads Dealroot saves itself.
+		$label = (string) preg_replace( '/^your[-_]|-\d+$/', '', $name );
+		$label = trim( (string) preg_replace( '/[-_]+/', ' ', $label ) );
 
 		return '' !== $label ? ucfirst( $label ) : $name;
 	}
