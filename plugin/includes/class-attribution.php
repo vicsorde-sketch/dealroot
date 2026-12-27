@@ -125,11 +125,32 @@ class Attribution {
 	const SOCIAL_SOURCES = array( 'fb', 'ig', 'facebook', 'instagram', 'meta', 'linkedin', 'tiktok', 'pinterest', 'youtube', 'twitter', 'x', 'snapchat', 'reddit', 'quora', 'vk', 'telegram', 'whatsapp', 'line', 'kakao', 'wechat', 'weibo', 'xing' );
 
 	/**
+	 * Attribution of an earlier request of the visitor.
+	 *
+	 * @var array|null
+	 */
+	private static $restored = null;
+
+	/**
+	 * Uses the attribution kept from an earlier request, for a submission another server reports.
+	 *
+	 * @param array|null $attribution Output of from_request(), with the columns of the visitor
+	 *                                under "visitor"; null for the current request.
+	 */
+	public static function restore( $attribution ) {
+		self::$restored = $attribution;
+	}
+
+	/**
 	 * Reads attribution for the current request.
 	 *
 	 * @return array{first: array, last: array}|null
 	 */
 	public static function from_request() {
+		if ( null !== self::$restored ) {
+			return self::$restored;
+		}
+
 		if ( empty( $_COOKIE[ self::COOKIE ] ) ) {
 			return self::from_form();
 		}
@@ -377,6 +398,9 @@ class Attribution {
 
 		$first = $attribution['first'];
 		$last  = $attribution['last'];
+
+		// Stored in columns of their own.
+		unset( $attribution['visitor'] );
 
 		$columns = array(
 			'channel'       => self::channel( $first ),

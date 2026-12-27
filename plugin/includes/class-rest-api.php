@@ -171,6 +171,27 @@ class Rest_Api {
 
 		register_rest_route(
 			self::NAMESPACE_V1,
+			'/started',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'started' ),
+				'permission_callback' => array( $this, 'from_site' ),
+				'args'                => array(
+					'embed' => array(
+						'type'     => 'string',
+						'required' => true,
+						'enum'     => array( Forms\Jotform::KEY ),
+					),
+					'id'    => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE_V1,
 			'/visit',
 			array(
 				'methods'             => 'POST',
@@ -373,7 +394,22 @@ class Rest_Api {
 		Attribution::posted( $request->get_param( 'touch' ) );
 
 		if ( isset( Forms\Registry::EMBEDS[ $embed ] ) ) {
-			$lead_id = Capture::submission( $embed, mb_substr( preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $request->get_param( 'id' ) ), 0, 64 ), $form, $fields );
+			$form_id = mb_substr( preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $request->get_param( 'id' ) ), 0, 64 );
+
+			if ( Forms\Jotform::KEY === $embed ) {
+				Forms\Jotform::remember_visit( $form_id, true );
+
+				// The lead comes from Jotform itself, with the answers.
+				if ( Forms\Jotform::is_connected( $form_id ) ) {
+					return new \WP_REST_Response( array( 'ok' => true ), 200 );
+				}
+			}
+
+			$lead_id = Capture::submission( $embed, $form_id, $form, $fields );
+
+			if ( $lead_id && Forms\Jotform::KEY === $embed ) {
+				Forms\Jotform::remember_lead( $form_id, $lead_id );
+			}
 		} else {
 			$lead_id = Capture::submission( 'html', sanitize_title( $form ), $form, $fields );
 		}
@@ -381,6 +417,25 @@ class Rest_Api {
 		Orders::remember( (string) $request->get_param( 'key' ), $lead_id );
 
 		return new \WP_REST_Response( array( 'ok' => true ), 201 );
+	}
+
+	/**
+	 * A visitor starts a form of a service that sends the answers from its own servers. Only the
+	 * source of the visit is kept, for a few hours, until the submission arrives.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function started( \WP_REST_Request $request ) {
+		$denied = $this->deny( $request, 'started', 20 );
+		if ( $denied ) {
+			return $denied;
+		}
+
+		Attribution::posted( $request->get_param( 'touch' ) );
+		Forms\Jotform::remember_visit( (string) $request->get_param( 'id' ) );
+
+		return new \WP_REST_Response( array( 'ok' => true ), 200 );
 	}
 
 	/**

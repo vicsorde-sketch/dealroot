@@ -168,6 +168,10 @@ class Privacy {
 
 		$text .= '<p>' . __( 'If you leave the checkout for the payment, for example at PayPal, your name, email address and phone number from the checkout are kept on our server for one day, so the order that follows can be linked to you. They are deleted when the order arrives or after that day and are not used otherwise.', 'dealroot' ) . '</p>';
 
+		if ( Forms\Jotform::is_connected() ) {
+			$text .= '<p>' . __( 'Some forms on this website come from Jotform, which receives what you enter and passes it on to us. When you start such a form, our server keeps how you found us for up to six hours, under a code calculated from your IP address, so we can link it to your enquiry. The IP address itself is not stored.', 'dealroot' ) . '</p>';
+		}
+
 		$text .= '<p>' . __( 'If this website uses Microsoft Clarity, your enquiry is linked to the Clarity recording of your visit. The session cookie dealroot_clarity holds the Clarity project ID for this purpose.', 'dealroot' ) . '</p>';
 
 		wp_add_privacy_policy_content( 'Dealroot', wp_kses_post( wpautop( $text, false ) ) );

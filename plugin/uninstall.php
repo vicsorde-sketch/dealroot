@@ -100,6 +100,7 @@ delete_metadata( 'user', 0, 'dealroot_per_page', '', true );
 delete_metadata( 'user', 0, 'dealroot_report', '', true );
 delete_option( 'dealroot_onboarding_dismissed' );
 delete_option( 'dealroot_forms_found' );
+delete_option( 'dealroot_jotform' );
 delete_option( 'dealroot_setup' );
 delete_metadata( 'user', 0, 'dealroot_hide_first_steps', '', true );
 delete_metadata( 'user', 0, 'dealroot_ask_history', '', true );

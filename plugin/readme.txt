@@ -4,7 +4,7 @@ Tags: attribution, utm tracking, lead source, lead tracking, gclid
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.5
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,7 +65,7 @@ Everything above is free and stays free. [Dealroot Pro](https://dealroot.net/pri
 * Contact Form 7, WPForms, Gravity Forms, Fluent Forms, Ninja Forms, Formidable Forms, Forminator, JetFormBuilder, Everest Forms, WS Form, SureForms, MetForm, HappyForms and Jetpack Forms
 * Elementor Pro, Divi, Bricks, Beaver Builder, Thrive, Kadence Blocks, Spectra and Otter Blocks
 * Mailchimp for WordPress, MailPoet, Ultimate Member and the WooCommerce checkout
-* Embedded HubSpot and Tally forms with the answers; Typeform and Calendly with their source
+* Embedded HubSpot, Tally and Jotform forms with the answers; Typeform and Calendly with their source
 * Any other HTML form: tick it after the form scan, or add `data-dealroot` to the form tag
 * Custom code via `do_action( 'dealroot_capture', $form_id, $form_name, $fields )`
 
@@ -119,7 +119,7 @@ No. The reports show which search engines, social networks, AI assistants, newsl
 
 = Which forms are saved as leads? =
 
-Every form of a supported form plugin, unless you untick it under Leads → Forms. Other forms are saved once you tick them there after a scan. Forms embedded from other services, such as Calendly or Typeform, run on their servers and are listed for your information only.
+Every form of a supported form plugin, unless you untick it under Leads → Forms. Other forms are saved once you tick them there after a scan. Embedded HubSpot and Tally forms are saved with the answers, Jotform forms too once you paste the address from Leads → Forms into the form's WebHooks integration. Typeform and Calendly only tell your site that a form was sent, so their leads show the source without a name. Forms of other services are listed for your information only.
 
 = Does it work with caching plugins and CDNs? =
 
@@ -203,6 +203,10 @@ When a visitor uses the microphone button of a form, the recording (at most a mi
 
 Once a week, a few figures of the last 90 days go to Dealroot Cloud (cloud.dealroot.net) with the industry, country and currency you chose: enquiries per month, the time to the first answer, the shares answered within an hour and won, the typical order value and the share of each channel. No lead, name, address or text is sent. They are deleted after 90 days without an update, when you stop taking part, or when the site is removed.
 
+= Jotform =
+
+Only for forms you embed from Jotform yourself. When you paste the address shown under Leads → Forms into a form at Jotform, Jotform sends each submission of that form to your site: the answers, the form's title and the IP address of the visitor, which is used to find the visit it belongs to and is not stored. Dealroot sends nothing to Jotform. Jotform's [terms](https://www.jotform.com/terms/) and [privacy policy](https://www.jotform.com/privacy/) apply.
+
 = Webhook =
 
 When you enter a webhook URL under Leads → Settings, every new lead, every status change and the test lead are posted to that URL with the contact details, the fields sent and the source. You choose the service, e.g. Make, Zapier or n8n, and its own terms and privacy policy apply.
@@ -253,6 +257,9 @@ Dealroot does not add Clarity. If the Clarity tag is already on a page, visits i
 6. Settings in sections, with switches.
 
 == Changelog ==
+
+= 1.8.0 =
+* New: Jotform. Forms you embed from Jotform become leads with the answers and with the source of the visit: the ad, the campaign, the search or the website that brought the visitor. Scan your site under Leads → Forms, then paste the address shown there into the form at Jotform under Settings → Integrations → WebHooks. The form needs no hidden fields, and it also works when the form opens a thank-you page of your own.
 
 = 1.7.5 =
 * New: a link to the support forum below every Dealroot screen and on the plugins screen. Ask there when something is unclear or does not work; the developer answers.

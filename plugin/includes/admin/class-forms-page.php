@@ -9,6 +9,7 @@ namespace Dealroot\Admin;
 
 use Dealroot\Form_Discovery;
 use Dealroot\Form_Selection;
+use Dealroot\Forms\Jotform;
 use Dealroot\Forms\Registry;
 use Dealroot\Leads;
 use Dealroot\Settings;
@@ -630,7 +631,7 @@ class Forms_Page {
 
 			if ( ! $captured ) {
 				$note = __( 'It runs on the service’s own servers and does not tell your site about submissions, so Dealroot cannot save them.', 'dealroot' );
-			} elseif ( in_array( $form['plugin'], array( 'typeform', 'calendly' ), true ) ) {
+			} elseif ( in_array( $form['plugin'], array( 'typeform', 'calendly' ), true ) || ( Jotform::KEY === $form['plugin'] && ! Jotform::is_connected() ) ) {
 				/* translators: %s: name of a service such as Calendly */
 				$note = sprintf( __( '%s tells your site that a visitor sent the form or booked, but not the answers: the lead shows where the visitor came from, without name or email.', 'dealroot' ), $form['provider'] );
 			} else {
@@ -638,7 +639,32 @@ class Forms_Page {
 			}
 			?>
 			<span class="description"><?php echo esc_html( $note ); ?></span>
+			<?php
+			if ( $captured && Jotform::KEY === $form['plugin'] ) {
+				$this->jotform_setup();
+			}
+			?>
 		</td>
+		<?php
+	}
+
+	/**
+	 * How the answers get from Jotform to the site.
+	 */
+	private function jotform_setup() {
+		?>
+		<details class="dealroot-embed-setup">
+			<summary><?php echo esc_html( Jotform::is_connected() ? __( 'Connect another form', 'dealroot' ) : __( 'Save the answers too', 'dealroot' ) ); ?></summary>
+			<ol>
+				<li><?php echo wp_kses( __( 'Open the form in Jotform and go to <strong>Settings → Integrations → WebHooks</strong>.', 'dealroot' ), array( 'strong' => array() ) ); ?></li>
+				<li>
+					<label for="dealroot-jotform-url"><?php echo wp_kses( __( 'Put this address in the field instead of http:// and click <strong>Complete Integration</strong>:', 'dealroot' ), array( 'strong' => array() ) ); ?></label>
+					<input type="text" id="dealroot-jotform-url" class="large-text code" value="<?php echo esc_url( Jotform::url() ); ?>" readonly>
+				</li>
+				<li><?php esc_html_e( 'Send the form once from your website. The lead appears with the answers and the source of the visit.', 'dealroot' ); ?></li>
+			</ol>
+			<p class="description"><?php esc_html_e( 'Keep the address to yourself: whoever knows it can add leads.', 'dealroot' ); ?></p>
+		</details>
 		<?php
 	}
 

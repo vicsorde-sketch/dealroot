@@ -59,6 +59,7 @@ final class Plugin {
 
 		( new Tracker() )->register();
 		( new Forms\Registry() )->register();
+		( new Forms\Jotform() )->register();
 		( new Notifier() )->register();
 		( new Telegram_Bot() )->register();
 		( new Lead_Insights() )->register();

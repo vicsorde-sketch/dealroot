@@ -8565,3 +8565,34 @@ msgstr ""
 
 msgid "Documentation"
 msgstr ""
+
+msgid "Connect another form"
+msgstr ""
+
+msgid "Save the answers too"
+msgstr ""
+
+msgid ""
+"Open the form in Jotform and go to <strong>Settings → Integrations → "
+"WebHooks</strong>."
+msgstr ""
+
+msgid ""
+"Send the form once from your website. The lead appears with the answers and "
+"the source of the visit."
+msgstr ""
+
+msgid "Keep the address to yourself: whoever knows it can add leads."
+msgstr ""
+
+msgid ""
+"Some forms on this website come from Jotform, which receives what you enter "
+"and passes it on to us. When you start such a form, our server keeps how you"
+" found us for up to six hours, under a code calculated from your IP address,"
+" so we can link it to your enquiry. The IP address itself is not stored."
+msgstr ""
+
+msgid ""
+"Put this address in the field instead of http:// and click <strong>Complete "
+"Integration</strong>:"
+msgstr ""

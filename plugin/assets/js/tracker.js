@@ -1752,6 +1752,7 @@
 		tally: /^tally\.so$/,
 		typeform: /(^|\.)typeform\.com$/,
 		calendly: /^calendly\.com$/,
+		jotform: /(^|\.)jotform\.(com|eu)$/,
 	};
 
 	function fromHost( origin, provider ) {
@@ -1769,6 +1770,60 @@
 
 		if ( fields.length ) {
 			send( 'submit', { embed: provider, id: trim( id, 64 ), form: trim( name, 191 ), fields: fields.slice( 0, 50 ) } );
+		}
+	}
+
+	// Without the cookie, the source is the one of this page, as with any other form.
+	function embedTouch( data ) {
+		var current = done || false === config.pageSource ? null : currentTouch();
+
+		if ( current && current.isNew ) {
+			data.touch = JSON.stringify( current.touch );
+		}
+
+		return data;
+	}
+
+	/*
+	 * Jotform sends the answers to the site from its own servers. When a visitor clicks into one
+	 * of its forms, the site keeps the source of the visit until they arrive.
+	 */
+	var jotforms = {};
+
+	function jotformStarted() {
+		var frame = document.activeElement;
+
+		if ( ! frame || 'IFRAME' !== frame.tagName ) {
+			return;
+		}
+
+		// Loaded later or by a script, the frame may have no address of its own but the ID
+		// Jotform gives it, e.g. "JotFormIFrame-221036084847052".
+		var address = frame.src || frame.getAttribute( 'data-src' ) || '';
+
+		if ( ! /^jotform/i.test( frame.id ) && ! fromHost( address, 'jotform' ) ) {
+			return;
+		}
+
+		var id = ( /\d{10,20}/.exec( frame.id + ' ' + address ) || [ '' ] )[ 0 ];
+
+		if ( ! jotforms[ id || '-' ] ) {
+			jotforms[ id || '-' ] = true;
+			send( 'started', embedTouch( { embed: 'jotform', id: id } ) );
+		}
+	}
+
+	function jotformSent( data ) {
+		if ( 'string' === typeof data && -1 !== data.indexOf( 'submission-completed' ) ) {
+			try {
+				data = JSON.parse( data );
+			} catch ( e ) {
+				return;
+			}
+		}
+
+		if ( data && 'submission-completed' === data.action && data.formID ) {
+			send( 'submit', embedTouch( { embed: 'jotform', id: trim( String( data.formID ), 64 ), form: 'Jotform', fields: [ embedField( 'submission', 'Jotform', 'sent' ) ] } ) );
 		}
 	}
 
@@ -2065,7 +2120,19 @@
 			if ( data && 'calendly.event_scheduled' === data.event && fromHost( event.origin, 'calendly' ) ) {
 				var invitee = data.payload && data.payload.invitee && data.payload.invitee.uri;
 				sendEmbed( 'calendly', '', 'Calendly', [ embedField( 'booking', 'Calendly booking', invitee || 'booked' ) ] );
+				return;
 			}
+
+			if ( fromHost( event.origin, 'jotform' ) ) {
+				jotformStarted();
+				jotformSent( data );
+			}
+		} );
+
+		// The page loses the focus to the frame when a visitor clicks into the form; from one frame
+		// to another it does not, so a message of the form is a reason to look, too.
+		window.addEventListener( 'blur', function () {
+			window.setTimeout( jotformStarted, 0 );
 		} );
 
 		// HubSpot forms (new embed code).

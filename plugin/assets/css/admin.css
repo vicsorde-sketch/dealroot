@@ -3766,6 +3766,25 @@ body.dealroot-screen #screen-meta-links {
 	font-size: 12.5px;
 }
 
+.dealroot-embed-setup {
+	max-width: 52ch;
+	margin-top: 8px;
+}
+
+.dealroot-embed-setup summary {
+	color: var(--dr-forest);
+	font-weight: 550;
+	cursor: pointer;
+}
+
+.dealroot-embed-setup ol {
+	margin: 10px 0 8px 18px;
+}
+
+.dealroot-embed-setup li {
+	margin-bottom: 8px;
+}
+
 .dealroot-forms-list__embed td {
 	color: var(--dr-sage);
 }

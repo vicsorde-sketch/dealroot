@@ -73,7 +73,7 @@ class Capture {
 				'currency'    => Settings::get( 'currency' ),
 				'clarity'     => Clarity::from_request(),
 			),
-			array_intersect_key( $extra, array_flip( array( 'status', 'value', 'currency', 'won_at', 'note' ) ) )
+			array_intersect_key( $extra, array_flip( array( 'status', 'value', 'currency', 'won_at', 'note', 'clarity' ) ) )
 		);
 
 		// A postcode or a town in the form places the lead more exactly than its connection.

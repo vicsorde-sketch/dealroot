@@ -48,6 +48,11 @@ class Visitor {
 			return array();
 		}
 
+		// Another server reports the submission; the visitor was seen when the form was started.
+		if ( isset( $attribution['visitor'] ) && is_array( $attribution['visitor'] ) ) {
+			return $attribution['visitor'];
+		}
+
 		return self::columns( (string) ( $attribution['tz'] ?? '' ) );
 	}
 }

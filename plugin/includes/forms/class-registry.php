@@ -23,6 +23,7 @@ class Registry {
 		'hubspot'  => 'HubSpot',
 		'tally'    => 'Tally',
 		'typeform' => 'Typeform',
+		'jotform'  => 'Jotform',
 		'calendly' => 'Calendly',
 		'tidio'    => 'Tidio',
 		'tawkto'   => 'tawk.to',
