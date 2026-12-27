@@ -116,6 +116,12 @@ The assistant works with the permissions of the WordPress user who allowed it: o
 - AI assistant that reads every enquiry, filters spam and drafts replies
 - Dealroot Pro: offline conversions to Google Ads, Microsoft Advertising, Meta, TikTok and LinkedIn, ad spend and return on ad spend, CRM sync, won deals from paid invoices in Stripe, Lexware Office and sevDesk
 
+## Try it on Glama
+
+Dealroot is listed on [Glama](https://glama.ai/mcp/servers/vicsorde-sketch/dealroot). There you can browse the server's tools, check its quality score and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector).
+
+[![vicsorde-sketch/dealroot MCP server](https://glama.ai/mcp/servers/vicsorde-sketch/dealroot/badges/score.svg)](https://glama.ai/mcp/servers/vicsorde-sketch/dealroot)
+
 ## Source code
 
 The whole plugin, MCP server included, is in [`plugin/`](plugin), the same code as on [WordPress.org](https://wordpress.org/plugins/dealroot/) (GPL-2.0-or-later):
