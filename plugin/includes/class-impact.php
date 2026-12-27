@@ -159,9 +159,9 @@ class Impact {
 	 * On the first days of a month, sends the last 30 days to Telegram, once.
 	 */
 	public static function monthly() {
-		$month = wp_date( 'Y-m' );
+		$month = Clock::date( 'Y-m' );
 
-		if ( (int) wp_date( 'j' ) > 3 || get_option( self::OPTION ) === $month || ! Notifier::telegram_ready() || ! Settings::get( 'telegram_weekly' ) ) {
+		if ( (int) Clock::date( 'j' ) > 3 || get_option( self::OPTION ) === $month || ! Notifier::telegram_ready() || ! Settings::get( 'telegram_weekly' ) ) {
 			return;
 		}
 

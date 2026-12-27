@@ -225,6 +225,10 @@ class Rest_Api {
 						'type'    => 'string',
 						'default' => '',
 					),
+					'model'       => array(
+						'type'    => 'string',
+						'default' => '',
+					),
 				),
 			)
 		);
@@ -582,6 +586,7 @@ class Rest_Api {
 				'open'        => (int) $request->get_param( 'open' ),
 				'section'     => (string) $request->get_param( 'section' ),
 				'staff'       => (int) $request->get_param( 'staff' ),
+				'model'       => (string) $request->get_param( 'model' ),
 			)
 		);
 

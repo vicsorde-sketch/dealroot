@@ -142,7 +142,7 @@ class Telegram_Bot {
 	 * setup, which Telegram only allows without it.
 	 */
 	public static function disconnect() {
-		if ( preg_match( '/^\d+:[A-Za-z0-9_-]+$/', (string) Settings::get( 'telegram_token' ) ) ) {
+		if ( preg_match( '/^\d+:[A-Za-z0-9_-]+$/', (string) Settings::get( 'telegram_token' ) ) || Telegram_Relay::linked() ) {
 			self::api( 'deleteWebhook', array() );
 		}
 
@@ -607,6 +607,10 @@ class Telegram_Bot {
 	 * @return string|\WP_Error Bytes of the file.
 	 */
 	public static function download( $file_id, $max_bytes ) {
+		if ( '' === (string) Settings::get( 'telegram_token' ) && Telegram_Relay::linked() ) {
+			return Telegram_Relay::file( $file_id, $max_bytes );
+		}
+
 		$file = self::api( 'getFile', array( 'file_id' => (string) $file_id ) );
 
 		if ( is_wp_error( $file ) ) {
@@ -674,6 +678,10 @@ class Telegram_Bot {
 	 */
 	private static function api( $method, array $fields ) {
 		$token = (string) Settings::get( 'telegram_token' );
+
+		if ( '' === $token && Telegram_Relay::linked() ) {
+			return Telegram_Relay::call( $method, $fields );
+		}
 
 		if ( ! preg_match( '/^\d+:[A-Za-z0-9_-]+$/', $token ) ) {
 			return new \WP_Error( 'dealroot_telegram', __( 'The bot token format is not valid.', 'dealroot' ) );

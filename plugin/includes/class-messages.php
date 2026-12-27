@@ -531,7 +531,7 @@ class Messages {
 	 * @return string
 	 */
 	private static function when( $gmt ) {
-		return wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $gmt . ' UTC' ) );
+		return Clock::date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $gmt . ' UTC' ) );
 	}
 
 	/**

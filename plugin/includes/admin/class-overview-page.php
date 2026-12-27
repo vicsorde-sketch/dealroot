@@ -70,6 +70,7 @@ class Overview_Page {
 
 		if ( ! $has_data ) {
 			$this->issues_panel();
+			\Dealroot\History_Import::panel();
 			( new Onboarding() )->render();
 			Shell::close();
 			return;
@@ -94,6 +95,7 @@ class Overview_Page {
 		// Before the first lead: the visits by source, the forms visitors started, and the first
 		// steps until they are done or hidden.
 		if ( ! $has_leads ) {
+			\Dealroot\History_Import::panel();
 			$this->report( $breakdown, $state );
 			$this->map( $state );
 			$this->issues_panel();
@@ -107,6 +109,7 @@ class Overview_Page {
 
 		// What needs doing now comes first, then where the enquiries come from.
 		$this->attention();
+		\Dealroot\History_Import::panel();
 		\Dealroot\Outcome_Check::panel();
 
 		/**
@@ -129,6 +132,7 @@ class Overview_Page {
 			 */
 			do_action( 'dealroot_overview_main', $state );
 
+			$this->searches( $state );
 			$this->insights();
 			$this->funnel( $state );
 			$this->impact();
@@ -174,6 +178,9 @@ class Overview_Page {
 			</div>
 			<?php
 		}
+
+		// How the business compares with similar ones, at the end: it changes once a week.
+		\Dealroot\Benchmarks::panel();
 
 		Shell::close();
 	}
@@ -371,20 +378,27 @@ class Overview_Page {
 			</div>
 
 			<?php if ( $has_cost ) : ?>
-				<div class="dealroot-kpi" title="<?php esc_attr_e( 'Revenue from won deals divided by ad spend', 'dealroot' ); ?>">
+				<?php $ad_revenue = self::ad_revenue( $state ); ?>
+				<div class="dealroot-kpi" title="<?php esc_attr_e( 'What the customers who came through an ad bought for, divided by what the ads cost', 'dealroot' ); ?>">
 					<span class="dealroot-kpi__label"><?php esc_html_e( 'Return on ad spend', 'dealroot' ); ?></span>
-					<span class="dealroot-kpi__value"><?php echo esc_html( Format::roas( $totals['revenue'], $totals['cost'] ) ); ?></span>
+					<span class="dealroot-kpi__value"><?php echo esc_html( Format::roas( $ad_revenue, $totals['cost'] ) ); ?></span>
 					<span class="dealroot-kpi__meta">
 						<?php
-						/* translators: %s: amount, e.g. 1.250,00 € */
-						echo esc_html( sprintf( __( 'Ad spend %s', 'dealroot' ), Format::money_list( $totals['cost'] ) ) );
+						echo esc_html(
+							sprintf(
+								/* translators: 1: ad costs, 2: revenue from customers who came through an ad, amounts such as 1.250,00 € */
+								__( 'Ads cost %1$s and brought %2$s', 'dealroot' ),
+								Format::money_list( $totals['cost'] ),
+								array_sum( $ad_revenue ) > 0 ? Format::money_list( $ad_revenue ) : Format::money( 0, (string) key( array_filter( $totals['cost'] ) ) )
+							)
+						);
 
 						$since         = Reports::tracking_since();
 						list( $start ) = Reports::range( $state['period'] );
 
-						if ( '' !== $since && ( '' === $start || get_date_from_gmt( $start, 'Y-m-d' ) < $since ) ) {
+						if ( '' !== $since && ( '' === $start || \Dealroot\Clock::from_gmt( $start, 'Y-m-d' ) < $since ) ) {
 							/* translators: %s: date */
-							echo ' · ' . esc_html( sprintf( __( 'since %s, when Dealroot started', 'dealroot' ), wp_date( get_option( 'date_format' ), (int) strtotime( $since . ' 12:00:00' ) ) ) );
+							echo ' · ' . esc_html( sprintf( __( 'since %s, when Dealroot started', 'dealroot' ), \Dealroot\Clock::date( get_option( 'date_format' ), (int) strtotime( $since . ' 12:00:00' ) ) ) );
 						}
 						?>
 					</span>
@@ -721,11 +735,116 @@ class Overview_Page {
 	}
 
 	/**
+	 * What people typed into Google before they came, with the leads and sales of each search.
+	 * The same as the "Search query" tab of the report, kept in sight on the overview.
+	 *
+	 * @param array $state Period and model of the screen.
+	 */
+	private function searches( array $state ) {
+		$rows = Reports::breakdown( $state['period'], 'search', $state['model'] );
+		$rows = array_filter(
+			$rows,
+			static function ( $row, $term ) {
+				return '' !== (string) $term && $row['leads'] > 0;
+			},
+			ARRAY_FILTER_USE_BOTH
+		);
+
+		uasort(
+			$rows,
+			static function ( $a, $b ) {
+				return array( $b['won'], $b['leads'] ) <=> array( $a['won'], $a['leads'] );
+			}
+		);
+
+		$rows = array_slice( $rows, 0, 8, true );
+		$list = array_merge( Report_State::url_args( false ), array( 'page' => Admin::LEADS_PAGE ) );
+		$all  = add_query_arg( array_merge( Report_State::url_args( false ), array( 'dim' => 'search' ) ), admin_url( 'admin.php?page=' . Admin::PAGE ) ) . '#dealroot-report-title';
+		?>
+		<section class="dealroot-panel dealroot-searches" aria-labelledby="dealroot-searches-title">
+			<div class="dealroot-insights__head">
+				<h2 id="dealroot-searches-title"><?php esc_html_e( 'What they searched for in Google', 'dealroot' ); ?></h2>
+				<?php if ( $rows ) : ?>
+					<a class="dealroot-muted" href="<?php echo esc_url( $all ); ?>"><?php esc_html_e( 'All searches', 'dealroot' ); ?></a>
+				<?php endif; ?>
+			</div>
+			<?php if ( $rows ) : ?>
+				<table class="dealroot-searches__table">
+					<thead>
+						<tr>
+							<th scope="col"><?php esc_html_e( 'Search query', 'dealroot' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Leads', 'dealroot' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Won', 'dealroot' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Revenue', 'dealroot' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $rows as $term => $row ) : ?>
+							<tr>
+								<?php
+								$link = add_query_arg(
+									array_merge(
+										$list,
+										array(
+											'dim'         => 'search',
+											'group_value' => rawurlencode( (string) $term ),
+										)
+									),
+									admin_url( 'admin.php' )
+								);
+								?>
+								<th scope="row">
+									<a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( (string) $term ); ?></a>
+								</th>
+								<td><?php echo esc_html( number_format_i18n( $row['leads'] ) ); ?></td>
+								<td><?php echo esc_html( number_format_i18n( $row['won'] ) ); ?></td>
+								<td><?php echo esc_html( array_sum( $row['revenue'] ) > 0 ? Format::money_list( $row['revenue'] ) : '—' ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			<?php else : ?>
+				<p class="dealroot-muted">
+					<?php esc_html_e( 'No searches known in this period yet. They come from the keyword in your ad links, from Google Ads with Dealroot Pro (a day after the click) and from Search Console for searches without an ad (about two days later).', 'dealroot' ); ?>
+				</p>
+				<?php if ( ! \Dealroot\Search_Console::ready() ) : ?>
+					<p><a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=' . Admin::SETTINGS_PAGE ) . '#dealroot-section-search' ); ?>"><?php esc_html_e( 'Connect Search Console', 'dealroot' ); ?></a></p>
+				<?php endif; ?>
+			<?php endif; ?>
+		</section>
+		<?php
+	}
+
+	/**
+	 * What the customers who came through an ad bought for in the period, by the attribution
+	 * model of the screen. Return on ad spend is worked out from this, not from all revenue: a
+	 * customer who typed in the address was not bought by an ad.
+	 *
+	 * @param array $state Period and model of the screen.
+	 * @return array<string, float> Currency => amount.
+	 */
+	private static function ad_revenue( array $state ) {
+		$revenue = array();
+
+		foreach ( Reports::breakdown( $state['period'], 'channel', $state['model'] ) as $channel => $row ) {
+			if ( ! in_array( (string) $channel, Sources::PAID_CHANNELS, true ) ) {
+				continue;
+			}
+
+			foreach ( $row['revenue'] as $currency => $amount ) {
+				$revenue[ $currency ] = ( $revenue[ $currency ] ?? 0 ) + $amount;
+			}
+		}
+
+		return $revenue;
+	}
+
+	/**
 	 * The last seven days in a few sentences, compared with the seven before.
 	 */
 	private function insights() {
 		$items = Insights::week( false );
-		$coach = \Dealroot\Ai_Coach::current( \Dealroot\Ai::user_language() );
+		$coach = \Dealroot\Ai_Coach::current( \Dealroot\Ai::user_language(), 0, $items );
 
 		if ( ! $items ) {
 			return;
@@ -1453,14 +1572,14 @@ class Overview_Page {
 	private static function counting_since( $from ) {
 		$since = Form_Stats::since();
 
-		if ( '' === $since || ( '' !== $from && get_date_from_gmt( $from, 'Y-m-d' ) >= $since ) ) {
+		if ( '' === $since || ( '' !== $from && \Dealroot\Clock::from_gmt( $from, 'Y-m-d' ) >= $since ) ) {
 			return '';
 		}
 
 		return sprintf(
 			/* translators: %s: date */
 			__( 'Counted so since %s; the days before are left out, as they missed visitors without consent and forms sent by script.', 'dealroot' ),
-			wp_date( (string) get_option( 'date_format' ), (int) strtotime( $since . ' 12:00:00' ) )
+			\Dealroot\Clock::date( (string) get_option( 'date_format' ), (int) strtotime( $since . ' 12:00:00' ) )
 		);
 	}
 

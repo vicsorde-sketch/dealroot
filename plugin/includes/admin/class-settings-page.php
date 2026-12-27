@@ -12,6 +12,7 @@ use Dealroot\Geo;
 use Dealroot\Geo_Maxmind;
 use Dealroot\Feed;
 use Dealroot\Mcp;
+use Dealroot\Messengers;
 use Dealroot\Oauth;
 use Dealroot\Phone;
 use Dealroot\Postcodes;
@@ -158,6 +159,17 @@ class Settings_Page {
 				'label' => __( 'While a visitor writes a message, show a short hint below it when something your enquiries usually lack is missing, e.g. “Mention the date – you get an offer faster.” Learned from your enquiries with the AI assistant; checked in the browser, nothing is sent.', 'dealroot' ),
 			)
 		);
+		add_settings_field(
+			'voice_form',
+			__( 'Speak instead of typing', 'dealroot' ),
+			array( $this, 'field_checkbox' ),
+			$page,
+			'forms',
+			array(
+				'key'   => 'voice_form',
+				'label' => __( 'Put a microphone button at the top of every enquiry form: visitors say what they need, and name, email, phone and message fill themselves in, in any language. They check the fields and send the form as usual. With the AI assistant on; each recording counts as a voice message of its allowance and is not stored.', 'dealroot' ) . ' ' . __( 'On the Forms screen you can take it off single forms.', 'dealroot' ),
+			)
+		);
 		add_settings_field( 'capture_selector', __( 'Other forms', 'dealroot' ), array( $this, 'field_capture_selector' ), $page, 'forms' );
 		add_settings_field( 'mail_tags', __( 'Source in your forms', 'dealroot' ), array( $this, 'field_mail_tags' ), $page, 'forms' );
 		if ( class_exists( '\\WooCommerce' ) ) {
@@ -173,6 +185,23 @@ class Settings_Page {
 				)
 			);
 		}
+
+		add_settings_section( 'spam', __( 'Spam filter', 'dealroot' ), array( $this, 'spam_intro' ), $page );
+		add_settings_field(
+			'spam_rules',
+			__( 'Automatic spam filter', 'dealroot' ),
+			array( $this, 'field_checkbox' ),
+			$page,
+			'spam',
+			array(
+				'key'   => 'spam_rules',
+				'label' => __( 'Mark obvious spam automatically, e.g. sales pitches, link lists and disposable email addresses', 'dealroot' ),
+			)
+		);
+		add_settings_field( 'spam_words', __( 'Always spam', 'dealroot' ), array( $this, 'field_spam_words' ), $page, 'spam' );
+
+		add_settings_section( 'search', __( 'Google searches', 'dealroot' ), array( $this, 'search_intro' ), $page );
+		add_settings_field( 'search', 'Search Console', array( $this, 'field_search' ), $page, 'search' );
 
 		add_settings_section( 'sales', __( 'Sales', 'dealroot' ), '__return_false', $page );
 		add_settings_field( 'currency', __( 'Default currency', 'dealroot' ), array( $this, 'field_currency' ), $page, 'sales' );
@@ -229,6 +258,17 @@ class Settings_Page {
 			)
 		);
 		add_settings_field(
+			'telegram_voice',
+			__( 'Voice', 'dealroot' ),
+			array( $this, 'field_checkbox' ),
+			$page,
+			'telegram',
+			array(
+				'key'   => 'telegram_voice',
+				'label' => __( 'Also read the week to me as a voice message on Monday, to listen to on the way to work (with the AI assistant on)', 'dealroot' ),
+			)
+		);
+		add_settings_field(
 			'telegram_morning',
 			__( 'Mornings', 'dealroot' ),
 			array( $this, 'field_checkbox' ),
@@ -253,10 +293,15 @@ class Settings_Page {
 		add_settings_field( 'telegram_token', __( 'Bot token', 'dealroot' ), array( $this, 'field_telegram_token' ), $page, 'telegram' );
 		add_settings_field( 'telegram_chat_id', __( 'Chat ID', 'dealroot' ), array( $this, 'field_telegram_chat' ), $page, 'telegram' );
 
+		add_settings_section( 'messengers', __( 'WhatsApp and Signal', 'dealroot' ), array( $this, 'messengers_intro' ), $page );
+		add_settings_field( 'whatsapp_to', 'WhatsApp', array( $this, 'field_messenger' ), $page, 'messengers', array( 'messenger' => 'whatsapp' ) );
+		add_settings_field( 'signal_to', 'Signal', array( $this, 'field_messenger' ), $page, 'messengers', array( 'messenger' => 'signal' ) );
+
 		add_settings_section( 'mail', __( 'Emails', 'dealroot' ), array( $this, 'mail_intro' ), $page );
 		add_settings_field( 'mail_sender', __( 'Sender', 'dealroot' ), array( $this, 'field_mail_sender' ), $page, 'mail' );
 		add_settings_field( 'mail_look', __( 'Look', 'dealroot' ), array( $this, 'field_mail_look' ), $page, 'mail' );
 		add_settings_field( 'digest_recipients', __( 'Emails for you', 'dealroot' ), array( $this, 'field_digest_recipients' ), $page, 'mail' );
+		add_settings_field( 'notify_routes', __( 'By source', 'dealroot' ), array( $this, 'field_notify_routes' ), $page, 'mail' );
 
 		add_settings_section( 'away', __( 'Away', 'dealroot' ), '__return_false', $page );
 		add_settings_field( 'away', __( 'Holiday', 'dealroot' ), array( '\\Dealroot\\Away', 'fields' ), $page, 'away' );
@@ -328,19 +373,22 @@ class Settings_Page {
 		$on       = array( 'on', __( 'On', 'dealroot' ) );
 		$off      = array( 'off', __( 'Off', 'dealroot' ) );
 		$todo     = array( 'todo', __( 'Not set up', 'dealroot' ) );
-		$telegram = '' !== (string) Settings::get( 'telegram_token' ) && '' !== (string) Settings::get( 'telegram_chat_id' );
+		$telegram = ( '' !== (string) Settings::get( 'telegram_token' ) || \Dealroot\Telegram_Relay::linked() ) && '' !== (string) Settings::get( 'telegram_chat_id' );
 		$replies  = count( Replies::all() );
 
 		$statuses = array(
-			'tracking' => Settings::get( 'tracking_enabled' ) ? $on : $off,
-			'sales'    => Settings::get( 'purchase_orders' ) || Settings::get( 'woocommerce_orders' ) ? $on : $off,
-			'ai'       => Ai::enabled() ? $on : $off,
+			'tracking'   => Settings::get( 'tracking_enabled' ) ? $on : $off,
+			'sales'      => Settings::get( 'purchase_orders' ) || Settings::get( 'woocommerce_orders' ) ? $on : $off,
+			'ai'         => Ai::enabled() ? $on : $off,
 			/* translators: %s: number of quick replies */
-			'replies'  => $replies ? array( 'on', sprintf( _n( '%s reply', '%s replies', $replies, 'dealroot' ), number_format_i18n( $replies ) ) ) : $todo,
-			'telegram' => $telegram ? $on : $todo,
-			'webhook'  => '' !== (string) Settings::get( 'webhook_url' ) ? $on : $off,
-			'sheets'   => Sheets::connected() ? array( 'on', __( 'Connected', 'dealroot' ) ) : array( 'off', __( 'Not connected', 'dealroot' ) ),
-			'digest'   => Settings::get( 'digest_enabled' ) ? $on : $off,
+			'replies'    => $replies ? array( 'on', sprintf( _n( '%s reply', '%s replies', $replies, 'dealroot' ), number_format_i18n( $replies ) ) ) : $todo,
+			'telegram'   => $telegram ? $on : $todo,
+			'messengers' => Messengers::ready() ? $on : $off,
+			'spam'       => Settings::get( 'spam_rules' ) ? $on : $off,
+			'search'     => \Dealroot\Search_Console::ready() ? array( 'on', __( 'Connected', 'dealroot' ) ) : $todo,
+			'webhook'    => '' !== (string) Settings::get( 'webhook_url' ) ? $on : $off,
+			'sheets'     => Sheets::connected() ? array( 'on', __( 'Connected', 'dealroot' ) ) : array( 'off', __( 'Not connected', 'dealroot' ) ),
+			'digest'     => Settings::get( 'digest_enabled' ) ? $on : $off,
 		);
 
 		if ( \Dealroot\Away::active() ) {
@@ -372,7 +420,10 @@ class Settings_Page {
 			'replies'               => 'ai',
 			'dealroot_pro_prices'   => 'ai',
 			'dealroot_pro_calendar' => 'ai',
+			'spam'                  => 'basics',
+			'search'                => 'basics',
 			'telegram'              => 'notify',
+			'messengers'            => 'notify',
 			'mail'                  => 'notify',
 			'digest'                => 'notify',
 			'away'                  => 'notify',
@@ -563,6 +614,28 @@ class Settings_Page {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sprintf( _n( '%s order was added or completed.', '%s orders were added or completed.', $added, 'dealroot' ), number_format_i18n( $added ) ) ) . '</p></div>';
 		}
 
+		$search = \Dealroot\Search_Console::take_result();
+
+		if ( $search && '' !== $search['error'] ) {
+			/* translators: %s: error message */
+			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( sprintf( __( 'Search Console: %s', 'dealroot' ), $search['error'] ) ) . '</p></div>';
+		} elseif ( $search && 'connected' === $search['done'] ) {
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Search Console is connected. Leads from Google search get their search two days after the visit.', 'dealroot' ) . '</p></div>';
+		}
+
+		$test = get_transient( 'dealroot_messenger_test_' . get_current_user_id() );
+
+		if ( false !== $test ) {
+			delete_transient( 'dealroot_messenger_test_' . get_current_user_id() );
+
+			if ( 'ok' === $test ) {
+				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'The test message is on its way. It can take a minute to arrive.', 'dealroot' ) . '</p></div>';
+			} else {
+				/* translators: %s: error of CallMeBot */
+				echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( sprintf( __( 'The test message was not sent: %s', 'dealroot' ), (string) $test ) ) . '</p></div>';
+			}
+		}
+
 		$sheets = Sheets::take_result();
 
 		if ( $sheets && '' !== $sheets['error'] ) {
@@ -603,8 +676,138 @@ class Settings_Page {
 	 * Telegram section intro.
 	 */
 	public function telegram_intro() {
-		echo '<p>' . esc_html__( 'Create a bot with @BotFather and paste its token here. Dealroot then shows a link to the bot: press Start there, and the chat is found and saved by itself. For a group, add the bot to it and enter the chat ID.', 'dealroot' ) . '</p>';
+		echo '<p>' . esc_html__( 'Click "Connect Telegram" and press Start in the Dealroot bot: that is all. Or use a bot of your own: create it with @BotFather and paste its token below.', 'dealroot' ) . '</p>';
 		echo '<p class="description">' . esc_html__( 'With the AI assistant on, the bot also works for you: tell it about a call in a voice message and it becomes a lead, linked to the click on your phone number; say “Müller won, 1,500 euros”, “remind me on Friday about Schmidt” or ask about your numbers; paste or forward a WhatsApp chat or an email and it becomes a lead. Send /help to the bot for examples.', 'dealroot' ) . '</p>';
+	}
+
+	/**
+	 * WhatsApp and Signal section intro.
+	 */
+	public function messengers_intro() {
+		echo '<p>' . esc_html__( 'Each new lead comes to your phone in WhatsApp or Signal too, with the same as in Telegram. It goes through CallMeBot, a free service that writes only to numbers whose owners allowed it.', 'dealroot' ) . '</p>';
+	}
+
+	/**
+	 * Numbers and keys of a messenger, with how to get a key and a test.
+	 *
+	 * @param array $args messenger: whatsapp or signal.
+	 */
+	public function field_messenger( $args ) {
+		$messenger = 'signal' === ( $args['messenger'] ?? '' ) ? 'signal' : 'whatsapp';
+		$guide     = 'signal' === $messenger ? 'https://www.callmebot.com/' : 'https://www.callmebot.com/blog/free-api-whatsapp-messages/';
+
+		printf(
+			'<textarea name="%1$s[%2$s_to]" rows="2" class="large-text code" placeholder="%3$s">%4$s</textarea><p class="description">%5$s</p>',
+			esc_attr( Settings::OPTION ),
+			esc_attr( $messenger ),
+			esc_attr__( '+49 151 2345678 123456', 'dealroot' ),
+			esc_textarea( (string) Settings::get( $messenger . '_to' ) ),
+			sprintf(
+				/* translators: %s: link to the guide of CallMeBot */
+				esc_html__( 'Get your key in two minutes as %s describes: you send one message from your phone and get the key back. Then write your number and the key in one line, a line for each person.', 'dealroot' ),
+				'<a href="' . esc_url( $guide ) . '" target="_blank" rel="noopener noreferrer">CallMeBot</a>'
+			)
+		);
+
+		if ( Messengers::recipients( $messenger ) ) {
+			printf(
+				'<p><a class="button" href="%1$s">%2$s</a></p>',
+				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=dealroot_messenger_test&messenger=' . $messenger ), 'dealroot_messenger_test' ) ),
+				esc_html__( 'Send a test message', 'dealroot' )
+			);
+		}
+	}
+
+	/**
+	 * Sends a test message and comes back with the result.
+	 */
+	public function handle_messenger_test() {
+		check_admin_referer( 'dealroot_messenger_test' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to change these settings.', 'dealroot' ), 403 );
+		}
+
+		$messenger = isset( $_GET['messenger'] ) && 'signal' === $_GET['messenger'] ? 'signal' : 'whatsapp';
+		$errors    = array();
+		/* translators: %s: site name */
+		$text = sprintf( __( 'Dealroot on %s: new leads come here now.', 'dealroot' ), wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ) );
+
+		foreach ( Messengers::recipients( $messenger ) as $recipient ) {
+			$result = Messengers::deliver( $messenger, $recipient, $text );
+
+			if ( is_wp_error( $result ) ) {
+				$errors[] = $recipient['phone'] . ': ' . $result->get_error_message();
+			}
+		}
+
+		set_transient( 'dealroot_messenger_test_' . get_current_user_id(), $errors ? implode( '; ', $errors ) : 'ok', MINUTE_IN_SECONDS );
+		wp_safe_redirect( admin_url( 'admin.php?page=' . Admin::SETTINGS_PAGE ) . '#dealroot-section-messengers' );
+		exit;
+	}
+
+	/**
+	 * Lines of source and addresses for the emails about new enquiries.
+	 */
+	public function field_notify_routes() {
+		printf(
+			'<textarea name="%1$s[notify_routes]" rows="3" class="large-text code" placeholder="%2$s">%3$s</textarea><p class="description">%4$s</p>',
+			esc_attr( Settings::OPTION ),
+			esc_attr( "google ads: ads@example.com\nfacebook: social@example.com" ),
+			esc_textarea( (string) Settings::get( 'notify_routes' ) ),
+			esc_html__( 'Optional. A line per source: the source, a colon and the addresses its enquiries go to instead, e.g. google ads, meta ads, organic search, a campaign or a form. Other enquiries go to the addresses above.', 'dealroot' )
+		);
+	}
+
+	/**
+	 * Search Console intro.
+	 */
+	public function search_intro() {
+		echo '<p>' . esc_html__( 'Google tells no website what a person typed. Search Console knows which searches brought clicks to each page on each day, so every lead from Google search gets them: when there was one, it is what the person typed. Leads from Google Ads get their search with Dealroot Pro.', 'dealroot' ) . '</p>';
+	}
+
+	/**
+	 * Connect button, or the property the searches come from.
+	 */
+	public function field_search() {
+		$state = \Dealroot\Search_Console::state();
+		$link  = static function ( $action ) {
+			return wp_nonce_url( admin_url( 'admin-post.php?action=dealroot_search_' . $action ), 'dealroot_search_' . $action );
+		};
+
+		if ( '' !== $state['error'] ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html( $state['error'] ) . '</p></div>';
+		}
+
+		if ( ! \Dealroot\Search_Console::ready() ) {
+			echo '<p><a class="button button-primary" href="' . esc_url( $link( 'connect' ) ) . '">' . esc_html__( 'Connect Search Console', 'dealroot' ) . '</a></p>';
+			echo '<p class="description">' . esc_html__( 'Sign in with the Google account that has your site in Search Console, and allow Dealroot to read it. Dealroot changes nothing there. The searches of a day are in Search Console two days later, so a lead gets its search then.', 'dealroot' ) . '</p>';
+			return;
+		}
+
+		/* translators: %s: Search Console property, e.g. sc-domain:example.com */
+		echo '<p>' . esc_html( sprintf( __( 'Searches come from %s.', 'dealroot' ), $state['property'] ) ) . '</p>';
+		echo '<p><a class="button-link button-link-delete" href="' . esc_url( $link( 'disconnect' ) ) . '">' . esc_html__( 'Disconnect', 'dealroot' ) . '</a></p>';
+	}
+
+	/**
+	 * Spam filter intro.
+	 */
+	public function spam_intro() {
+		echo '<p>' . esc_html__( 'Without a captcha: each enquiry is checked for signs of spam, such as sales pitches, link lists, disposable addresses or a name of random letters. Spam goes to its own list without a notification and stays out of your reports. Take a lead out of Spam, and its sender gets through from then on.', 'dealroot' ) . '</p>';
+	}
+
+	/**
+	 * Own spam words.
+	 */
+	public function field_spam_words() {
+		printf(
+			'<textarea name="%1$s[spam_words]" rows="3" class="large-text code" placeholder="%2$s">%3$s</textarea><p class="description">%4$s</p>',
+			esc_attr( Settings::OPTION ),
+			esc_attr__( 'One word or phrase per line', 'dealroot' ),
+			esc_textarea( (string) Settings::get( 'spam_words' ) ),
+			esc_html__( 'Optional. Submissions that contain one of these are always marked as spam.', 'dealroot' )
+		);
 	}
 
 	/**
@@ -645,7 +848,7 @@ class Settings_Page {
 			$text = sprintf(
 				/* translators: 1: month of the database, 2: file size */
 				__( 'Database of %1$s ready (%2$s).', 'dealroot' ),
-				wp_date( 'F Y', $status['built'] ? $status['built'] : time() ),
+				\Dealroot\Clock::date( 'F Y', $status['built'] ? $status['built'] : time() ),
 				size_format( $status['size'] )
 			);
 			$class = 'is-ok';
@@ -742,7 +945,7 @@ class Settings_Page {
 			if ( $status['configured'] ) {
 				if ( $status['ready'] ) {
 					/* translators: %s: date */
-					$text  = sprintf( __( 'MaxMind database of %s ready. It is asked first.', 'dealroot' ), wp_date( get_option( 'date_format' ), $status['built'] ? $status['built'] : time() ) );
+					$text  = sprintf( __( 'MaxMind database of %s ready. It is asked first.', 'dealroot' ), \Dealroot\Clock::date( get_option( 'date_format' ), $status['built'] ? $status['built'] : time() ) );
 					$class = 'is-ok';
 				} elseif ( '' !== $status['error'] ) {
 					$text  = $status['error'];
@@ -872,7 +1075,7 @@ class Settings_Page {
 					printf(
 						/* translators: 1: date and time, 2: number of conversions */
 						esc_html( _n( 'Last downloaded by Google Ads: %1$s, %2$s conversion.', 'Last downloaded by Google Ads: %1$s, %2$s conversions.', $fetched['rows'], 'dealroot' ) ),
-						esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $fetched['at'] ) ),
+						esc_html( \Dealroot\Clock::date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $fetched['at'] ) ),
 						esc_html( number_format_i18n( $fetched['rows'] ) )
 					);
 				} else {
@@ -958,6 +1161,12 @@ class Settings_Page {
 	 * Telegram bot token.
 	 */
 	public function field_telegram_token() {
+		\Dealroot\Telegram_Relay::box();
+
+		if ( \Dealroot\Telegram_Relay::linked() ) {
+			echo '<p class="description">' . esc_html__( 'A bot of your own replaces the Dealroot bot once its token is saved here.', 'dealroot' ) . '</p>';
+		}
+
 		printf(
 			'<input type="text" class="regular-text code" autocomplete="off" name="%1$s[telegram_token]" value="%2$s" placeholder="123456789:AA..." data-telegram-token>',
 			esc_attr( Settings::OPTION ),
@@ -977,10 +1186,14 @@ class Settings_Page {
 			esc_attr( Settings::get( 'telegram_chat_id' ) )
 		);
 
-		if ( Settings::get( 'telegram_token' ) && Settings::get( 'telegram_chat_id' ) ) {
+		if ( \Dealroot\Notifier::telegram_ready() || ( Settings::get( 'telegram_token' ) && Settings::get( 'telegram_chat_id' ) ) ) {
 			$url = wp_nonce_url( admin_url( 'admin-post.php?action=dealroot_test_telegram' ), 'dealroot_test_telegram' );
 			echo '<a class="button" href="' . esc_url( $url ) . '">' . esc_html__( 'Send test message', 'dealroot' ) . '</a>';
 			echo '<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=dealroot_test_telegram&week=1' ), 'dealroot_test_telegram' ) ) . '">' . esc_html__( 'Send this week now', 'dealroot' ) . '</a>';
+
+			if ( Ai::enabled() ) {
+				echo '<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=dealroot_test_voice' ), 'dealroot_test_voice' ) ) . '">' . esc_html__( 'Send the week as a voice message', 'dealroot' ) . '</a>';
+			}
 		}
 		echo '</span>';
 	}
@@ -1091,7 +1304,7 @@ class Settings_Page {
 					number_format_i18n( $usage['analyze']['limit'] ),
 					number_format_i18n( $usage['draft']['used'] ),
 					number_format_i18n( $usage['draft']['limit'] ),
-					wp_date( get_option( 'date_format' ), $usage['resets'] ? $usage['resets'] : strtotime( 'first day of next month' ) )
+					\Dealroot\Clock::date( get_option( 'date_format' ), $usage['resets'] ? $usage['resets'] : strtotime( 'first day of next month' ) )
 				) . ( ! empty( $usage['voice']['limit'] ) ? ' ' . sprintf(
 					/* translators: 1: voice messages used, 2: voice messages allowed */
 					__( 'Voice messages: %1$s of %2$s.', 'dealroot' ),
@@ -1108,7 +1321,7 @@ class Settings_Page {
 				sprintf(
 					/* translators: %s: date */
 					__( 'The fast answers of this month are used up. Until %s a slower model on the server of Dealroot answers instead – everything keeps working, it only takes longer.', 'dealroot' ),
-					wp_date( get_option( 'date_format' ), $usage['resets'] ? $usage['resets'] : strtotime( 'first day of next month' ) )
+					\Dealroot\Clock::date( get_option( 'date_format' ), $usage['resets'] ? $usage['resets'] : strtotime( 'first day of next month' ) )
 				)
 			) . '</p>';
 		}
@@ -1345,7 +1558,7 @@ class Settings_Page {
 	 * Google Sheets section intro.
 	 */
 	public function sheets_intro() {
-		echo '<p>' . esc_html__( 'Every lead becomes a row in a Google Sheet, with where it came from. When you change its status or value, the row changes too.', 'dealroot' ) . '</p>';
+		echo '<p>' . esc_html__( 'Every lead becomes a row in a Google Sheet, with where it came from. It works both ways: what you change or delete here changes the sheet, and what your team changes in the sheet, such as name, email, phone, status or value, comes back within five minutes.', 'dealroot' ) . '</p>';
 	}
 
 	/**
@@ -1377,6 +1590,13 @@ class Settings_Page {
 				'<a href="' . esc_url( $state['url'] ) . '" target="_blank" rel="noopener noreferrer"><strong>' . esc_html( $state['title'] ) . '</strong></a>'
 			);
 			echo '</p>';
+			echo '<p>' . ( $state['deletes'] ? esc_html__( 'Deleting a row in the sheet deletes its lead here.', 'dealroot' ) : esc_html__( 'Deleting a row in the sheet leaves its lead here.', 'dealroot' ) ) . ' <a href="' . esc_url( $link( 'deletes' ) ) . '">' . ( $state['deletes'] ? esc_html__( 'Keep the leads', 'dealroot' ) : esc_html__( 'Delete them too', 'dealroot' ) ) . '</a></p>';
+
+			if ( $state['pulled'] ) {
+				/* translators: %s: time, e.g. 5 mins */
+				echo '<p class="description">' . esc_html( sprintf( __( 'Changes in the sheet were last taken %s ago.', 'dealroot' ), human_time_diff( (int) $state['pulled'] ) ) ) . '</p>';
+			}
+
 			echo '<p><a class="button" href="' . esc_url( $link( 'fill' ) ) . '">' . esc_html__( 'Add all existing leads', 'dealroot' ) . '</a></p>';
 			/* translators: %s: number of leads */
 			echo '<p class="description">' . esc_html( sprintf( __( 'Leads already in the sheet are updated, not added twice. At most %s are added at once.', 'dealroot' ), number_format_i18n( Sheets::FILL_LIMIT ) ) ) . '</p>';
@@ -1521,6 +1741,7 @@ class Settings_Page {
 
 		echo '<p>' . esc_html__( 'Ask your own AI assistant about your leads, e.g. "Which campaign brought the most customers last month?". It connects to this address with the Model Context Protocol (MCP):', 'dealroot' ) . '</p>';
 		echo '<p><input type="text" class="large-text code" readonly value="' . esc_attr( $url ) . '" aria-label="' . esc_attr__( 'MCP address', 'dealroot' ) . '"></p>';
+		echo '<p>' . esc_html__( 'In Claude, add Dealroot from the connector directory and enter the address of this site when asked. You then sign in here and allow Claude.', 'dealroot' ) . ' <a class="button" href="https://claude.ai/directory/connectors/dealroot" target="_blank" rel="noopener">' . esc_html__( 'Open in the Claude directory', 'dealroot' ) . '</a></p>';
 		echo '<p class="description">' . esc_html__( 'In claude.ai, ChatGPT and other assistants, add a custom connector with this address. You then sign in here and allow the assistant; it sees what your user may see in Dealroot.', 'dealroot' ) . '</p>';
 		echo '<p class="description">' . wp_kses(
 			sprintf(
@@ -1595,7 +1816,7 @@ class Settings_Page {
 			echo '<tr>';
 			echo '<td>' . esc_html( $connection->client_name ) . '</td>';
 			echo '<td>' . esc_html( $user ? $user->display_name : '—' ) . '</td>';
-			echo '<td>' . esc_html( wp_date( get_option( 'date_format' ), strtotime( $connection->created . ' UTC' ) ) ) . '</td>';
+			echo '<td>' . esc_html( \Dealroot\Clock::date( get_option( 'date_format' ), strtotime( $connection->created . ' UTC' ) ) ) . '</td>';
 			/* translators: %s: time span, e.g. "2 hours" */
 			echo '<td>' . esc_html( sprintf( __( '%s ago', 'dealroot' ), human_time_diff( strtotime( $connection->used . ' UTC' ) ) ) ) . '</td>';
 			echo '<td><a class="button button-small" href="' . esc_url( Oauth::disconnect_url( (int) $connection->id ) ) . '">' . esc_html__( 'Disconnect', 'dealroot' ) . '</a></td>';

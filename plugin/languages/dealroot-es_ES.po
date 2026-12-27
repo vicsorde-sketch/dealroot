@@ -8806,3 +8806,873 @@ msgstr ""
 "Dealroot Pro informa al momento de los leads cualificados y las ventas "
 "cerradas a Google Ads, Microsoft Advertising y Meta, con las palabras clave "
 "y el gasto de cada campaña."
+
+#: includes/admin/class-shell.php:211
+msgid "More"
+msgstr "Más"
+
+#: includes/class-devices.php
+msgid "Android phone"
+msgstr "Móvil Android"
+
+#: includes/class-devices.php
+msgid "Android tablet"
+msgstr "Tablet Android"
+
+#: includes/admin/class-overview-page.php
+msgid ""
+"What the customers who came through an ad bought for, divided by what the "
+"ads cost"
+msgstr ""
+"Lo que compraron los clientes que llegaron por un anuncio, dividido entre lo"
+" que costaron los anuncios"
+
+#: includes/admin/class-overview-page.php
+#, php-format
+msgid "Ads cost %1$s and brought %2$s"
+msgstr "Los anuncios costaron %1$s y trajeron %2$s"
+
+#: includes/class-sheets.php
+msgid "The tab of the leads is missing in the sheet."
+msgstr "Falta la pestaña de los leads en la hoja."
+
+#: includes/class-sheets.php
+msgid "Every five minutes"
+msgstr "Cada cinco minutos"
+
+#: includes/class-sheets.php
+#, php-format
+msgid ""
+"%s rows are missing in the sheet at once. To be safe, Dealroot deleted none "
+"of their leads. Add the existing leads again below if the sheet was cleared."
+msgstr ""
+"Faltan %s filas de golpe en la hoja. Por seguridad, Dealroot no borró "
+"ninguno de sus leads. Si se vació la hoja, vuelve a añadir los leads "
+"existentes abajo."
+
+#: includes/class-sheets.php
+msgid ""
+"Every lead becomes a row in a Google Sheet, with where it came from. It "
+"works both ways: what you change or delete here changes the sheet, and what "
+"your team changes in the sheet, such as name, email, phone, status or value,"
+" comes back within five minutes."
+msgstr ""
+"Cada lead se convierte en una fila de una hoja de Google, con su origen. "
+"Funciona en ambos sentidos: lo que cambias o borras aquí cambia la hoja, y "
+"lo que tu equipo cambia en la hoja, como nombre, email, teléfono, estado o "
+"valor, vuelve aquí en cinco minutos."
+
+#: includes/class-sheets.php
+msgid "Deleting a row in the sheet deletes its lead here."
+msgstr "Borrar una fila de la hoja borra su lead aquí."
+
+#: includes/class-sheets.php
+msgid "Deleting a row in the sheet leaves its lead here."
+msgstr "Borrar una fila de la hoja deja su lead aquí."
+
+#: includes/class-sheets.php
+msgid "Keep the leads"
+msgstr "Conservar los leads"
+
+#: includes/class-sheets.php
+msgid "Delete them too"
+msgstr "Borrarlos también"
+
+#: includes/class-sheets.php
+#, php-format
+msgid "Changes in the sheet were last taken %s ago."
+msgstr "Los cambios de la hoja se recogieron por última vez hace %s."
+
+#: includes/admin/class-lead-view.php
+msgid ""
+"The visitor may have declined cookies, paid in another browser, or the order"
+" came from the shop itself. Counted as direct, as analytics tools count "
+"visits of unknown origin."
+msgstr ""
+"Puede que la persona rechazara las cookies, pagara en otro navegador o que "
+"el pedido viniera de la propia tienda. Contado como directo, como cuentan "
+"las herramientas de analítica las visitas de origen desconocido."
+
+#: includes/admin/class-lead-view.php
+msgid ""
+"As WooCommerce recorded it with the order: Dealroot saw no visit, e.g. "
+"because cookies were declined."
+msgstr ""
+"Tal como WooCommerce lo registró con el pedido: Dealroot no vio ninguna "
+"visita, por ejemplo porque se rechazaron las cookies."
+
+#: includes/class-spam-filter.php
+msgid "WhatsApp and Signal"
+msgstr "WhatsApp y Signal"
+
+#: includes/class-spam-filter.php
+msgid "By source"
+msgstr "Por origen"
+
+#: includes/class-spam-filter.php
+msgid "The test message is on its way. It can take a minute to arrive."
+msgstr "El mensaje de prueba va en camino. Puede tardar un minuto en llegar."
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "The test message was not sent: %s"
+msgstr "No se envió el mensaje de prueba: %s"
+
+#: includes/class-spam-filter.php
+msgid ""
+"Create a bot with @BotFather and paste its token here. Dealroot then shows a"
+" link to the bot: press Start there, and the chat is found and saved by "
+"itself. For a group, add the bot to it and enter the chat ID."
+msgstr ""
+"Crea un bot con @BotFather y pega aquí su token. Dealroot muestra entonces "
+"un enlace al bot: pulsa Iniciar y el chat se encuentra y guarda solo. Para "
+"un grupo, añade el bot y escribe el ID del chat."
+
+#: includes/class-spam-filter.php
+msgid ""
+"Each new lead comes to your phone in WhatsApp or Signal too, with the same "
+"as in Telegram. It goes through CallMeBot, a free service that writes only "
+"to numbers whose owners allowed it."
+msgstr ""
+"Cada lead nuevo llega también a tu móvil por WhatsApp o Signal, con lo mismo"
+" que en Telegram. Va a través de CallMeBot, un servicio gratuito que solo "
+"escribe a números cuyos dueños lo permitieron."
+
+#: includes/class-spam-filter.php
+msgid "+49 151 2345678 123456"
+msgstr "+49 151 2345678 123456"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid ""
+"Get your key in two minutes as %s describes: you send one message from your "
+"phone and get the key back. Then write your number and the key in one line, "
+"a line for each person."
+msgstr ""
+"Consigue tu clave en dos minutos como explica %s: envías un mensaje desde tu"
+" móvil y recibes la clave. Luego escribe tu número y la clave en una línea, "
+"una línea por persona."
+
+#: includes/class-spam-filter.php
+msgid "Send a test message"
+msgstr "Enviar un mensaje de prueba"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "Dealroot on %s: new leads come here now."
+msgstr "Dealroot en %s: los leads nuevos llegan aquí ahora."
+
+#: includes/class-spam-filter.php
+msgid ""
+"Optional. A line per source: the source, a colon and the addresses its "
+"enquiries go to instead, e.g. google ads, meta ads, organic search, a "
+"campaign or a form. Other enquiries go to the addresses above."
+msgstr ""
+"Opcional. Una línea por origen: el origen, dos puntos y las direcciones a "
+"las que van sus solicitudes, p. ej. google ads, meta ads, una campaña o un "
+"formulario. Las demás solicitudes van a las direcciones de arriba."
+
+#: includes/class-spam-filter.php
+msgid ""
+"Without a captcha: each enquiry is checked for signs of spam, such as sales "
+"pitches, link lists, disposable addresses or a name of random letters. Spam "
+"goes to its own list without a notification and stays out of your reports. "
+"Take a lead out of Spam, and its sender gets through from then on."
+msgstr ""
+"Sin captcha: cada solicitud se revisa en busca de spam, como ofertas "
+"comerciales, listas de enlaces, direcciones desechables o un nombre de "
+"letras al azar. El spam va a su propia lista sin aviso y queda fuera de tus "
+"informes. Si sacas un lead del spam, su remitente pasa a partir de entonces."
+
+#: includes/class-spam-filter.php
+msgid "Marked as spam by the filter"
+msgstr "Marcado como spam por el filtro"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid ""
+"Because of %s. Not spam? Set another status, and this sender gets through "
+"from now on."
+msgstr ""
+"Por: %s. ¿No es spam? Pon otro estado y este remitente pasará a partir de "
+"ahora."
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "contains “%s” from your spam list"
+msgstr "contiene «%s» de tu lista de spam"
+
+#: includes/class-spam-filter.php
+msgid "a web address in the name"
+msgstr "una dirección web en el nombre"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "%s links in the message"
+msgstr "%s enlaces en el mensaje"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "typical spam words: %s"
+msgstr "palabras típicas de spam: %s"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "phrases of marketing offers: %s"
+msgstr "frases de ofertas comerciales: %s"
+
+#: includes/class-spam-filter.php
+msgid "an unsubscribe line like in mass mailings"
+msgstr "una línea para darse de baja como en los envíos masivos"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "a throwaway email address (%s)"
+msgstr "una dirección de correo desechable (%s)"
+
+#: includes/class-spam-filter.php
+msgid "random letters as the name"
+msgstr "letras al azar como nombre"
+
+#: includes/class-spam-filter.php
+msgid "written in a different alphabet than your site"
+msgstr "escrito en un alfabeto distinto al de tu sitio"
+
+#: includes/class-spam-filter.php
+msgid "sent several times within a day"
+msgstr "enviado varias veces en un día"
+
+#: includes/class-spam-filter.php
+msgid "sent without a browser visit"
+msgstr "enviado sin visita desde un navegador"
+
+#: includes/class-spam-filter.php
+msgid "Spam filter"
+msgstr "Filtro de spam"
+
+#: includes/class-spam-filter.php
+msgid "Automatic spam filter"
+msgstr "Filtro de spam automático"
+
+#: includes/class-spam-filter.php
+msgid ""
+"Mark obvious spam automatically, e.g. sales pitches, link lists and "
+"disposable email addresses"
+msgstr ""
+"Marcar automáticamente el spam evidente, p. ej. ofertas comerciales, listas "
+"de enlaces y direcciones de correo desechables"
+
+#: includes/class-spam-filter.php
+msgid "Always spam"
+msgstr "Siempre spam"
+
+#: includes/class-spam-filter.php
+msgid "One word or phrase per line"
+msgstr "Una palabra o frase por línea"
+
+#: includes/class-spam-filter.php
+msgid ""
+"Optional. Submissions that contain one of these are always marked as spam."
+msgstr ""
+"Opcional. Los envíos que contengan alguno se marcan siempre como spam."
+
+#: includes/class-search-console.php
+msgid "Searched for in Google"
+msgstr "Buscó en Google"
+
+#: includes/class-search-console.php
+msgid ""
+"The only search that brought clicks to this page that day, from Search "
+"Console."
+msgstr ""
+"La única búsqueda que trajo clics a esta página ese día, según Search "
+"Console."
+
+#: includes/class-search-console.php
+msgid "Searched for in Google, probably"
+msgstr "Buscó en Google, probablemente"
+
+#: includes/class-search-console.php
+#, php-format
+msgid ""
+"Google does not name the search of one visit. Searches that brought clicks "
+"to this page that day: %s"
+msgstr ""
+"Google no indica la búsqueda de una visita concreta. Búsquedas con clics a "
+"esta página ese día: %s"
+
+#: includes/class-search-console.php
+#, php-format
+msgid ""
+"This Google account has no Search Console property for %s. Sign in with the "
+"account that has it, or add the site in Search Console first."
+msgstr ""
+"Esta cuenta de Google no tiene una propiedad de Search Console para %s. "
+"Inicia sesión con la cuenta que la tiene o añade primero el sitio en Search "
+"Console."
+
+#: includes/class-search-console.php
+msgid ""
+"Access to Google was revoked or has expired. Please connect Search Console "
+"again."
+msgstr ""
+"El acceso a Google se revocó o caducó. Vuelve a conectar Search Console."
+
+#: includes/class-search-console.php
+msgid "Please allow Dealroot to read Search Console, and connect again."
+msgstr "Permite a Dealroot leer Search Console y vuelve a conectar."
+
+#: includes/class-search-console.php
+msgid "Search Console was not connected."
+msgstr "Search Console no se conectó."
+
+#: includes/class-search-console.php
+msgid "Google searches"
+msgstr "Búsquedas en Google"
+
+#: includes/class-search-console.php
+#, php-format
+msgid "Search Console: %s"
+msgstr "Search Console: %s"
+
+#: includes/class-search-console.php
+msgid ""
+"Search Console is connected. Leads from Google search get their search two "
+"days after the visit."
+msgstr ""
+"Search Console está conectada. Los leads de la búsqueda de Google reciben su"
+" búsqueda dos días después de la visita."
+
+#: includes/class-search-console.php
+msgid ""
+"Google tells no website what a person typed. Search Console knows which "
+"searches brought clicks to each page on each day, so every lead from Google "
+"search gets them: when there was one, it is what the person typed. Leads "
+"from Google Ads get their search with Dealroot Pro."
+msgstr ""
+"Google no le dice a ningún sitio lo que escribió una persona. Search Console"
+" sabe qué búsquedas trajeron clics a cada página cada día, así que cada lead"
+" de la búsqueda de Google las recibe: si hubo una, es lo que escribió la "
+"persona. Los leads de Google Ads reciben su búsqueda con Dealroot Pro."
+
+#: includes/class-search-console.php
+msgid "Connect Search Console"
+msgstr "Conectar Search Console"
+
+#: includes/class-search-console.php
+msgid ""
+"Sign in with the Google account that has your site in Search Console, and "
+"allow Dealroot to read it. Dealroot changes nothing there. The searches of a"
+" day are in Search Console two days later, so a lead gets its search then."
+msgstr ""
+"Inicia sesión con la cuenta de Google que tiene tu sitio en Search Console y"
+" permite que Dealroot la lea. Dealroot no cambia nada allí. Las búsquedas de"
+" un día llegan a Search Console dos días después; entonces el lead recibe su"
+" búsqueda."
+
+#: includes/class-search-console.php
+#, php-format
+msgid "Searches come from %s."
+msgstr "Las búsquedas vienen de %s."
+
+msgid "Search query"
+msgstr "Búsqueda"
+
+msgid "No search known"
+msgstr "Búsqueda desconocida"
+
+msgid "What they searched for in Google"
+msgstr "Qué buscaron en Google"
+
+msgid "All searches"
+msgstr "Todas las búsquedas"
+
+msgid ""
+"No searches known in this period yet. They come from the keyword in your ad "
+"links, from Google Ads with Dealroot Pro (a day after the click) and from "
+"Search Console for searches without an ad (about two days later)."
+msgstr ""
+"Aún no hay búsquedas conocidas en este periodo. Llegan de la palabra clave "
+"de tus enlaces de anuncios, de Google Ads con Dealroot Pro (un día después "
+"del clic) y de Search Console para búsquedas sin anuncio (unos dos días "
+"después)."
+
+msgid ""
+"%1$s of %2$s imported. This runs in the background; reload the page to see "
+"the progress."
+msgstr ""
+"%1$s de %2$s importados. Sigue en segundo plano; recarga la página para ver "
+"el progreso."
+
+msgid "Import the last 12 months"
+msgstr "Importar los últimos 12 meses"
+
+msgid ""
+"Import them, and the reports show right away which channels brought "
+"enquiries and customers. Where an entry says where the visitor came from, in"
+" hidden UTM fields, a gclid or the address of the page, that source is kept;"
+" the others count as not tracked. Nobody is notified and nothing is sent to "
+"ad platforms."
+msgstr ""
+"Impórtalas y los informes mostrarán enseguida qué canales trajeron consultas"
+" y clientes. Si una entrada indica de dónde vino el visitante (campos UTM "
+"ocultos, un gclid o la dirección de la página), se conserva esa fuente; las "
+"demás cuentan como no rastreadas. No se avisa a nadie y no se envía nada a "
+"las plataformas de anuncios."
+
+msgid "Imported from %s, sent before Dealroot was installed."
+msgstr "Importado de %s, enviado antes de instalar Dealroot."
+
+msgid "Imported: %s from the last 12 months"
+msgstr "Importado: %s de los últimos 12 meses"
+
+msgid "Importing the past year"
+msgstr "Importando el último año"
+
+msgid "No, thanks"
+msgstr "No, gracias"
+
+msgid "Order %s, imported from WooCommerce."
+msgstr "Pedido %s, importado de WooCommerce."
+
+msgid "Show the last 12 months"
+msgstr "Ver los últimos 12 meses"
+
+msgid "Start with the past year, not with an empty report"
+msgstr "Empieza con el último año, no con un informe vacío"
+
+msgid ""
+"They are marked as contacted, orders as won. Set the enquiries that became "
+"customers to won, and the report shows what each channel earned."
+msgstr ""
+"Se marcan como contactadas y los pedidos como ganados. Marca como ganadas "
+"las consultas que se convirtieron en clientes y el informe mostrará lo que "
+"aportó cada canal."
+
+msgid ""
+"Your shop has %s paid orders from the last 12 months that Dealroot has not "
+"seen yet."
+msgstr ""
+"Tu tienda tiene %s pedidos pagados de los últimos 12 meses que Dealroot aún "
+"no ha visto."
+
+msgid ""
+"Your site has %1$s enquiries in %2$s and %3$s paid orders in WooCommerce "
+"from the last 12 months that Dealroot has not seen yet."
+msgstr ""
+"Tu sitio tiene %1$s consultas en %2$s y %3$s pedidos pagados en WooCommerce "
+"de los últimos 12 meses que Dealroot aún no ha visto."
+
+msgid ""
+"Your site has %1$s enquiries in %2$s from the last 12 months that Dealroot "
+"has not seen yet."
+msgstr ""
+"Tu sitio tiene %1$s consultas en %2$s de los últimos 12 meses que Dealroot "
+"aún no ha visto."
+
+msgid "%s enquiry"
+msgid_plural "%s enquiries"
+msgstr[0] "%s consulta"
+msgstr[1] "%s consultas"
+
+msgid "%s order"
+msgid_plural "%s orders"
+msgstr[0] "%s pedido"
+msgstr[1] "%s pedidos"
+
+msgid "a log-in or password form, not an enquiry"
+msgstr "un formulario de acceso o de contraseña, no una consulta"
+
+msgid "Connected through the Dealroot bot. New leads arrive in your Telegram."
+msgstr ""
+"Conectado mediante el bot de Dealroot. Los nuevos leads llegan a tu "
+"Telegram."
+
+msgid "Connect Telegram"
+msgstr "Conectar Telegram"
+
+msgid ""
+"Opens the Dealroot bot in Telegram. Press Start there, and you are "
+"connected. No bot of your own needed."
+msgstr ""
+"Abre el bot de Dealroot en Telegram. Pulsa Iniciar y quedas conectado. No "
+"necesitas un bot propio."
+
+msgid "Opening Telegram…"
+msgstr "Abriendo Telegram…"
+
+msgid "Press Start in the Dealroot bot. This page connects by itself."
+msgstr "Pulsa Iniciar en el bot de Dealroot. Esta página se conecta sola."
+
+msgid "Connected to %s. A message from the bot is in Telegram."
+msgstr "Conectado a %s. Tienes un mensaje del bot en Telegram."
+
+msgid "No Start from Telegram yet. Click the button again to get a new link."
+msgstr ""
+"Todavía no se ha pulsado Iniciar en Telegram. Pulsa otra vez el botón para "
+"obtener un enlace nuevo."
+
+msgid "Checking the token…"
+msgstr "Comprobando el token…"
+
+msgid "Open %s in Telegram"
+msgstr "Abrir %s en Telegram"
+
+msgid "Press Start there. Dealroot waits for it and connects by itself."
+msgstr "Pulsa Iniciar allí. Dealroot lo espera y se conecta solo."
+
+msgid "Connected to %s and saved. A message from the bot is in Telegram."
+msgstr "Conectado a %s y guardado. Tienes un mensaje del bot en Telegram."
+
+msgid ""
+"No Start from Telegram yet. Press Start in the bot, then paste the token "
+"again."
+msgstr ""
+"Todavía no se ha pulsado Iniciar. Pulsa Iniciar en el bot y vuelve a pegar "
+"el token."
+
+msgid "Or with a bot of your own"
+msgstr "O con un bot propio"
+
+msgid ""
+"Press Start in your bot, and the chat is found by itself. For a group, add "
+"the bot to it, write there and look for the chat."
+msgstr ""
+"Pulsa Iniciar en tu bot y el chat se encuentra solo. Para un grupo, añade el"
+" bot, escribe allí y busca el chat."
+
+msgid ""
+"A bot of your own replaces the Dealroot bot once its token is saved here."
+msgstr ""
+"Un bot propio sustituye al bot de Dealroot en cuanto guardes aquí su token."
+
+msgid ""
+"Click \"Connect Telegram\" and press Start in the Dealroot bot: that is all."
+" Or use a bot of your own: create it with @BotFather and paste its token "
+"below."
+msgstr ""
+"Pulsa «Conectar Telegram» y luego Iniciar en el bot de Dealroot: eso es "
+"todo. O usa un bot propio: créalo con @BotFather y pega su token abajo."
+
+msgid "Switch to the Dealroot bot"
+msgstr "Cambiar al bot de Dealroot"
+
+msgid ""
+"Your own bot is connected. To use the Dealroot bot instead, click and press "
+"Start in it; your bot is then no longer used."
+msgstr ""
+"Tu propio bot está conectado. Para usar el bot de Dealroot, pulsa aquí y "
+"luego Iniciar; tu bot dejará de usarse."
+
+msgid "Good morning. Here is your week at %s."
+msgstr "Buenos días. Aquí tienes tu semana en %s."
+
+msgid "Worth doing this week: %s"
+msgstr "Vale la pena esta semana: %s"
+
+msgid "Have a good week."
+msgstr "Que tengas una buena semana."
+
+msgid "Your week at %s, to listen to"
+msgstr "Tu semana en %s, para escuchar"
+
+msgid "The voice message could not be made. Please try again later."
+msgstr "No se pudo crear el mensaje de voz. Inténtalo más tarde."
+
+msgid "Turn on the AI assistant first: it writes and reads the week."
+msgstr "Activa primero el asistente de IA: escribe y lee la semana."
+
+msgid "Voice"
+msgstr "Voz"
+
+msgid ""
+"Also read the week to me as a voice message on Monday, to listen to on the "
+"way to work (with the AI assistant on)"
+msgstr ""
+"Leerme también la semana como mensaje de voz el lunes, para escucharla de "
+"camino al trabajo (con el asistente de IA activado)"
+
+msgid "Send the week as a voice message"
+msgstr "Enviar la semana como mensaje de voz"
+
+msgid "Trades and craftsmen"
+msgstr "Oficios y artesanos"
+
+msgid "Construction and renovation"
+msgstr "Construcción y reformas"
+
+msgid "Cleaning and facility services"
+msgstr "Limpieza y servicios de mantenimiento"
+
+msgid "Cars and workshops"
+msgstr "Coches y talleres"
+
+msgid "Events and weddings"
+msgstr "Eventos y bodas"
+
+msgid "Florists"
+msgstr "Floristerías"
+
+msgid "Beauty and cosmetics"
+msgstr "Belleza y cosmética"
+
+msgid "Health and therapy"
+msgstr "Salud y terapia"
+
+msgid "Fitness and sports"
+msgstr "Fitness y deporte"
+
+msgid "Lawyers and tax advisors"
+msgstr "Abogados y asesores fiscales"
+
+msgid "Finance and insurance"
+msgstr "Finanzas y seguros"
+
+msgid "Real estate"
+msgstr "Inmobiliaria"
+
+msgid "Marketing and web agencies"
+msgstr "Agencias de marketing y web"
+
+msgid "Software and IT"
+msgstr "Software e informática"
+
+msgid "Courses and education"
+msgstr "Cursos y educación"
+
+msgid "Hotels and restaurants"
+msgstr "Hoteles y restaurantes"
+
+msgid "Travel"
+msgstr "Viajes"
+
+msgid "Shops and retail"
+msgstr "Tiendas y comercio"
+
+msgid "Business services"
+msgstr "Servicios a empresas"
+
+msgid "Photo, video and design"
+msgstr "Foto, vídeo y diseño"
+
+msgid "Something else"
+msgstr "Otra cosa"
+
+msgid "Another country"
+msgstr "Otro país"
+
+msgid "Time to the first answer"
+msgstr "Tiempo hasta la primera respuesta"
+
+msgid "Answered within an hour"
+msgstr "Respondidas en menos de una hora"
+
+msgid "Enquiries that became customers"
+msgstr "Solicitudes que se convirtieron en clientes"
+
+msgid "Typical order value"
+msgstr "Valor típico de un pedido"
+
+msgid "Enquiries per month"
+msgstr "Solicitudes al mes"
+
+msgid "better than most"
+msgstr "mejor que la mayoría"
+
+msgid "behind most"
+msgstr "por detrás de la mayoría"
+
+msgid "about the same"
+msgstr "más o menos igual"
+
+msgid "Compared with %1$s businesses in %2$s, %3$s, over the last 90 days."
+msgstr "Comparado con %1$s negocios de %2$s, %3$s, en los últimos 90 días."
+
+msgid ""
+"Compared with %1$s businesses in %2$s in all countries, over the last 90 "
+"days."
+msgstr ""
+"Comparado con %1$s negocios de %2$s en todos los países, en los últimos 90 "
+"días."
+
+msgid ""
+"Compared with %s businesses of all industries using Dealroot, over the last "
+"90 days. As more businesses of your industry take part, the comparison "
+"narrows to them."
+msgstr ""
+"Comparado con %s negocios de todos los sectores que usan Dealroot, en los "
+"últimos 90 días. Cuando participen más negocios de tu sector, la comparación"
+" se limitará a ellos."
+
+msgid ""
+"%s businesses take part so far. Comparisons start as soon as five are in a "
+"group; your figures already count."
+msgstr ""
+"Por ahora participan %s negocios. La comparación empieza en cuanto haya "
+"cinco en un grupo; tus cifras ya cuentan."
+
+msgid "%1$s: you %2$s, similar businesses %3$s."
+msgstr "%1$s: tú %2$s, negocios similares %3$s."
+
+msgid "You and similar businesses"
+msgstr "Tú y negocios similares"
+
+msgid "Similar businesses"
+msgstr "Negocios similares"
+
+msgid "Stop taking part and delete my figures"
+msgstr "Dejar de participar y borrar mis cifras"
+
+msgid "How do you compare with similar businesses?"
+msgstr "¿Cómo estás frente a negocios similares?"
+
+msgid ""
+"How fast do others in your industry answer? How many of their enquiries "
+"become customers? Take part and see it here every week."
+msgstr ""
+"¿Qué tan rápido responden otros de tu sector? ¿Cuántas de sus solicitudes se"
+" convierten en clientes? Participa y míralo aquí cada semana."
+
+msgid "Your industry"
+msgstr "Tu sector"
+
+msgid "Choose…"
+msgstr "Elegir…"
+
+msgid "Compare, anonymously"
+msgstr "Comparar de forma anónima"
+
+msgid ""
+"Only figures of the last 90 days go to Dealroot Cloud once a week: how many "
+"enquiries, how fast they were answered, how many became customers, the "
+"typical order value and the share of each channel. No lead, name or text. "
+"Others are only shown as the middle of at least five businesses. You can "
+"stop at any time, and your figures are deleted."
+msgstr ""
+"Una vez por semana solo se envían cifras de los últimos 90 días a Dealroot "
+"Cloud: cuántas solicitudes, qué tan rápido se respondieron, cuántas se "
+"convirtieron en clientes, el valor típico de un pedido y la proporción de "
+"cada canal. Ninguna solicitud, nombre ni texto. Los demás solo se muestran "
+"como el valor medio de al menos cinco negocios. Puedes dejarlo cuando "
+"quieras y tus cifras se borran."
+
+msgid "%s minute"
+msgid_plural "%s minutes"
+msgstr[0] "%s minuto"
+msgstr[1] "%s minutos"
+
+msgid "%s hour"
+msgid_plural "%s hours"
+msgstr[0] "%s hora"
+msgstr[1] "%s horas"
+
+msgid "Speak instead of typing"
+msgstr "Hablar en vez de escribir"
+
+msgid "Finished speaking"
+msgstr "Listo"
+
+msgid "Listening… say your name, how to reach you and what you need."
+msgstr "Escuchando… Di tu nombre, cómo contactarte y qué necesitas."
+
+msgid "Writing it down…"
+msgstr "Escribiendo…"
+
+msgid "Filled in. Please check the fields and send the form."
+msgstr "Listo. Revisa los campos y envía el formulario."
+
+msgid ""
+"Nothing was understood. Please try again a little closer to the microphone."
+msgstr ""
+"No se entendió nada. Inténtalo de nuevo un poco más cerca del micrófono."
+
+msgid ""
+"The microphone is blocked. Please allow it in your browser, or type instead."
+msgstr ""
+"El micrófono está bloqueado. Permítelo en tu navegador o escribe en su "
+"lugar."
+
+msgid "That did not work right now. Please type your enquiry instead."
+msgstr "No ha funcionado en este momento. Escribe tu consulta, por favor."
+
+msgid "Your recording is only turned into text and is not stored."
+msgstr "Tu grabación solo se convierte en texto y no se guarda."
+
+msgid ""
+"Put a microphone button at the top of every enquiry form: visitors say what "
+"they need, and name, email, phone and message fill themselves in, in any "
+"language. They check the fields and send the form as usual. With the AI "
+"assistant on; each recording counts as a voice message of its allowance and "
+"is not stored."
+msgstr ""
+"Mostrar un botón de micrófono encima de cada formulario de contacto: los "
+"visitantes dicen lo que necesitan y el nombre, el email, el teléfono y el "
+"mensaje se rellenan solos, en cualquier idioma. Revisan los campos y envían "
+"el formulario como siempre. Con el asistente de IA activado; cada grabación "
+"cuenta como un mensaje de voz de su cupo y no se guarda."
+
+msgid "Enquiries said instead of typed"
+msgstr "Solicitudes habladas en vez de escritas"
+
+msgid ""
+"A microphone button on your forms: visitors say what they need, and the "
+"fields fill themselves in."
+msgstr ""
+"Un botón de micrófono en tus formularios: los visitantes dicen lo que "
+"necesitan y los campos se rellenan solos."
+
+msgid ""
+"If you use the microphone button of a form, your recording is sent to "
+"servers of our software provider Dealroot in the European Union, written "
+"down there and sorted into the fields of the form, which you check before "
+"sending it. Email addresses and phone numbers are taken out before a "
+"language model sorts the words. Neither the recording nor the text is stored"
+" there."
+msgstr ""
+"Si usas el botón de micrófono de un formulario, tu grabación se envía a "
+"servidores de nuestro proveedor de software Dealroot en la Unión Europea, "
+"donde se transcribe y se reparte en los campos del formulario, que revisas "
+"antes de enviarlo. Las direcciones de email y los números de teléfono se "
+"eliminan antes de que un modelo de lenguaje reparta las palabras. Ni la "
+"grabación ni el texto se guardan allí."
+
+msgid "Microphone"
+msgstr "Micrófono"
+
+msgid "On the Forms screen you can take it off single forms."
+msgstr "En la pantalla Formularios puedes quitarlo de formularios concretos."
+
+msgid ""
+"In Claude, add Dealroot from the connector directory and enter the address "
+"of this site when asked. You then sign in here and allow Claude."
+msgstr ""
+"En Claude, añade Dealroot desde el directorio de conectores e introduce la "
+"dirección de este sitio cuando te la pida. Después inicias sesión aquí y "
+"autorizas a Claude."
+
+msgid "Open in the Claude directory"
+msgstr "Abrir en el directorio de Claude"
+
+msgid "the sender says it is an AI writing for a company"
+msgstr "el remitente se presenta como una IA que escribe para una empresa"
+
+msgid ""
+"asks for a short call or to reply “human”, like automated sales messages"
+msgstr ""
+"pide una llamada breve o responder «human», como los mensajes de venta "
+"automáticos"
+
+msgid "Something unclear or not working?"
+msgstr "¿Algo no está claro o no funciona?"
+
+msgid "Ask in the support forum"
+msgstr "Pregunta en el foro de soporte"
+
+msgid "It is free, and the developer answers."
+msgstr "Es gratis y responde el desarrollador."
+
+msgid "Support forum"
+msgstr "Foro de soporte"
+
+msgid "Documentation"
+msgstr "Documentación"

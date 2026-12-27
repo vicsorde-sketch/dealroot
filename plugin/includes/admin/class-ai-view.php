@@ -182,7 +182,7 @@ class Ai_View {
 					sprintf(
 						/* translators: %s: date and time */
 						__( 'Confirmation sent by email on %s', 'dealroot' ),
-						wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) strtotime( $lead->ai_confirmed_at . ' UTC' ) )
+						\Dealroot\Clock::date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) strtotime( $lead->ai_confirmed_at . ' UTC' ) )
 					)
 				);
 				?>

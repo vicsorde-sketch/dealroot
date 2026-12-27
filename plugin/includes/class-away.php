@@ -58,7 +58,7 @@ class Away {
 	public static function active() {
 		$away = self::get();
 
-		return '' !== $away['until'] && $away['until'] >= wp_date( 'Y-m-d' ) && $away['from'] <= wp_date( 'Y-m-d' );
+		return '' !== $away['until'] && $away['until'] >= Clock::date( 'Y-m-d' ) && $away['from'] <= Clock::date( 'Y-m-d' );
 	}
 
 	/**
@@ -67,9 +67,9 @@ class Away {
 	 * @return string
 	 */
 	public static function until_text() {
-		$until = date_create_immutable( self::get()['until'] . ' 12:00', wp_timezone() );
+		$until = date_create_immutable( self::get()['until'] . ' 12:00', Clock::zone() );
 
-		return $until ? wp_date( get_option( 'date_format' ), $until->getTimestamp() ) : '';
+		return $until ? Clock::date( get_option( 'date_format' ), $until->getTimestamp() ) : '';
 	}
 
 	/**
@@ -83,19 +83,19 @@ class Away {
 		if ( '' === $until ) {
 			$away = self::get();
 			// The list of what came in stays for a few days.
-			$away['until'] = $away['from'] && $away['until'] > wp_date( 'Y-m-d' ) ? wp_date( 'Y-m-d', time() - DAY_IN_SECONDS ) : $away['until'];
+			$away['until'] = $away['from'] && $away['until'] > Clock::date( 'Y-m-d' ) ? Clock::date( 'Y-m-d', time() - DAY_IN_SECONDS ) : $away['until'];
 
 			return update_option( self::OPTION, $away, false );
 		}
 
-		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $until ) || $until < wp_date( 'Y-m-d' ) ) {
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $until ) || $until < Clock::date( 'Y-m-d' ) ) {
 			return false;
 		}
 
 		return update_option(
 			self::OPTION,
 			array(
-				'from'  => wp_date( 'Y-m-d' ),
+				'from'  => Clock::date( 'Y-m-d' ),
 				'until' => $until,
 				'note'  => mb_substr( sanitize_textarea_field( $note ), 0, 300 ),
 			),
@@ -158,7 +158,7 @@ class Away {
 			return array();
 		}
 
-		$from  = date_create_immutable( $away['from'] . ' 00:00', wp_timezone() );
+		$from  = date_create_immutable( $away['from'] . ' 00:00', Clock::zone() );
 		$leads = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT * FROM %i WHERE status = 'new' AND form_plugin NOT IN ('manual', 'woocommerce') AND ai_kind NOT IN ('spam', 'job') AND created_at >= %s ORDER BY created_at DESC LIMIT 100",
@@ -202,7 +202,7 @@ class Away {
 		}
 
 		$active = self::active();
-		$back   = ! $active && $away['until'] < wp_date( 'Y-m-d' ) && $away['until'] >= wp_date( 'Y-m-d', time() - self::SHOW_DAYS * DAY_IN_SECONDS );
+		$back   = ! $active && $away['until'] < Clock::date( 'Y-m-d' ) && $away['until'] >= Clock::date( 'Y-m-d', time() - self::SHOW_DAYS * DAY_IN_SECONDS );
 
 		if ( ! $active && ! $back ) {
 			return;
@@ -300,7 +300,7 @@ class Away {
 		?>
 		<p>
 			<label for="dealroot-away-until"><?php esc_html_e( 'Away until and including', 'dealroot' ); ?></label><br>
-			<input type="date" id="dealroot-away-until" name="<?php echo esc_attr( $name ); ?>[away_until]" min="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>">
+			<input type="date" id="dealroot-away-until" name="<?php echo esc_attr( $name ); ?>[away_until]" min="<?php echo esc_attr( Clock::date( 'Y-m-d' ) ); ?>">
 		</p>
 		<p>
 			<label for="dealroot-away-note"><?php esc_html_e( 'Note for people who write, optional', 'dealroot' ); ?></label><br>

@@ -57,7 +57,7 @@ class Export {
 	 */
 	private function leads() {
 		$filters = Leads_Table::filters();
-		$out     = $this->open( 'leads-' . gmdate( 'Y-m-d' ) . '.csv' );
+		$out     = $this->open( 'leads-' . \Dealroot\Clock::date( 'Y-m-d' ) . '.csv' );
 
 		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- UTF-8 BOM so Excel detects the encoding.
 
@@ -112,7 +112,7 @@ class Export {
 					$out,
 					array(
 						$lead->id,
-						get_date_from_gmt( $lead->created_at ),
+						\Dealroot\Clock::from_gmt( $lead->created_at ),
 						$lead->name,
 						$lead->email,
 						$lead->phone,
@@ -165,7 +165,7 @@ class Export {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$leads = $wpdb->get_results( $wpdb->prepare( "SELECT %i AS click_id, won_at, updated_at, value, currency FROM %i WHERE status = 'won' AND %i <> '' AND created_at >= %s ORDER BY won_at ASC", $column, Installer::table(), $column, $since ) );
 
-		$out = $this->open( $file . '-conversions-' . gmdate( 'Y-m-d' ) . '.csv' );
+		$out = $this->open( $file . '-conversions-' . \Dealroot\Clock::date( 'Y-m-d' ) . '.csv' );
 
 		$this->row( $out, array( 'Parameters:TimeZone=+0000' ) );
 		$this->row( $out, array( $header, 'Conversion Name', 'Conversion Time', 'Conversion Value', 'Conversion Currency' ) );
@@ -196,7 +196,7 @@ class Export {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$leads = $wpdb->get_results( $wpdb->prepare( "SELECT name, email, phone, fbclid, created_at, won_at, updated_at, value, currency FROM %i WHERE status = 'won' AND (email <> '' OR phone <> '') ORDER BY won_at ASC", Installer::table() ) );
 
-		$out = $this->open( 'meta-offline-events-' . gmdate( 'Y-m-d' ) . '.csv' );
+		$out = $this->open( 'meta-offline-events-' . \Dealroot\Clock::date( 'Y-m-d' ) . '.csv' );
 
 		$this->row( $out, array( 'email', 'phone', 'fn', 'ln', 'event_name', 'event_time', 'value', 'currency', 'fbc' ) );
 

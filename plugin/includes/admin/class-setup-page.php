@@ -248,7 +248,7 @@ class Setup_Page {
 			case 'test':
 				return (bool) self::test_lead( 0 );
 			case 'alerts':
-				return Settings::get( 'telegram_enabled' ) && '' !== Settings::get( 'telegram_token' ) && '' !== Settings::get( 'telegram_chat_id' );
+				return Notifier::telegram_ready();
 			default:
 				return in_array( $step, self::state()['seen'], true );
 		}
@@ -903,6 +903,9 @@ class Setup_Page {
 		<fieldset class="dealroot-setup__group" data-telegram>
 			<legend>Telegram</legend>
 			<?php $this->toggle( 'telegram_enabled', __( 'Send every new lead to Telegram', 'dealroot' ), __( 'With the name, the message and where the visitor came from.', 'dealroot' ) ); ?>
+			<?php \Dealroot\Telegram_Relay::box(); ?>
+			<details class="dealroot-telegram-own"<?php echo '' !== (string) Settings::get( 'telegram_token' ) ? ' open' : ''; ?>>
+			<summary><?php esc_html_e( 'Or with a bot of your own', 'dealroot' ); ?></summary>
 			<ol class="dealroot-setup__howto">
 				<li>
 					<?php
@@ -933,6 +936,7 @@ class Setup_Page {
 					<span class="dealroot-setup__result" data-telegram-result role="status"></span>
 				</li>
 			</ol>
+			</details>
 		</fieldset>
 
 		<fieldset class="dealroot-setup__group">

@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       Dealroot – Lead Tracking & UTM Attribution for Contact Forms
+ * Plugin Name:       Dealroot: Lead Tracking, UTM & GCLID Attribution
  * Plugin URI:        https://dealroot.net/docs/
  * Description:       See where every lead comes from, follow it to a sale, and get notified the moment it arrives.
- * Version:           1.3.6
+ * Version:           1.7.5
  * Requires at least: 6.8
  * Requires PHP:      7.4
  * Author:            Dealroot
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DEALROOT_VERSION', '1.3.6' );
+define( 'DEALROOT_VERSION', '1.7.5' );
 define( 'DEALROOT_FILE', __FILE__ );
 define( 'DEALROOT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DEALROOT_URL', plugin_dir_url( __FILE__ ) );
@@ -41,6 +41,24 @@ spl_autoload_register(
 			require $file;
 		}
 	}
+);
+
+/*
+ * The translations that come with the plugin go first: they hold every text of this release,
+ * while the language packs of WordPress.org catch up later, and the texts they do not have yet
+ * would show in English.
+ */
+add_filter(
+	'lang_dir_for_domain',
+	static function ( $path, $domain, $locale ) {
+		if ( 'dealroot' === $domain && is_readable( DEALROOT_DIR . 'languages/dealroot-' . $locale . '.mo' ) ) {
+			return DEALROOT_DIR . 'languages/';
+		}
+
+		return $path;
+	},
+	10,
+	3
 );
 
 register_activation_hook( __FILE__, array( 'Dealroot\\Installer', 'activate' ) );

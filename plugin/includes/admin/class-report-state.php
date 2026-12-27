@@ -99,7 +99,7 @@ class Report_State {
 			list( $from, $to ) = explode( '_', $current );
 			$format            = get_option( 'date_format' );
 
-			$periods[ $current ] = wp_date( $format, (int) strtotime( $from . ' 12:00:00' ) ) . ' – ' . wp_date( $format, (int) strtotime( $to . ' 12:00:00' ) );
+			$periods[ $current ] = \Dealroot\Clock::date( $format, (int) strtotime( $from . ' 12:00:00' ) ) . ' – ' . \Dealroot\Clock::date( $format, (int) strtotime( $to . ' 12:00:00' ) );
 		}
 
 		return $periods;

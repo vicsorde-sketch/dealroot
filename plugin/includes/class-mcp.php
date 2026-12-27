@@ -203,6 +203,7 @@ class Mcp {
 					'properties' => new \stdClass(),
 				),
 				'annotations' => array(
+					'title'           => $ability->get_label(),
 					'readOnlyHint'    => ! empty( $annotations['readonly'] ),
 					'destructiveHint' => ! empty( $annotations['destructive'] ),
 					'idempotentHint'  => ! empty( $annotations['idempotent'] ),

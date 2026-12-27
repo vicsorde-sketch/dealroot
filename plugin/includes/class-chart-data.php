@@ -67,7 +67,7 @@ class Chart_Data {
 
 		if ( '' === $from ) {
 			$since = Reports::tracking_since();
-			$from  = '' !== $since ? get_gmt_from_date( $since . ' 00:00:00' ) : gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
+			$from  = '' !== $since ? Clock::to_gmt( $since . ' 00:00:00' ) : gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
 		}
 
 		return array( $from, '' !== $to ? $to : gmdate( 'Y-m-d H:i:s' ) );
@@ -144,10 +144,10 @@ class Chart_Data {
 		 * @param string               $last     Last day, Y-m-d.
 		 * @param string               $currency Currency of the amounts.
 		 */
-		$costs = (array) apply_filters( 'dealroot_chart_costs', array(), wp_date( 'Y-m-d', $begin ), wp_date( 'Y-m-d', $last ), $currency );
+		$costs = (array) apply_filters( 'dealroot_chart_costs', array(), Clock::date( 'Y-m-d', $begin ), Clock::date( 'Y-m-d', $last ), $currency );
 
 		foreach ( $costs as $day => $amount ) {
-			$time = strtotime( $day . ' 12:00 ' . wp_timezone_string() );
+			$time = strtotime( $day . ' 12:00 ' . Clock::zone_name() );
 			$key  = self::unit_key( $unit, $time );
 
 			if ( isset( $rows[ $key ] ) ) {
@@ -209,7 +209,7 @@ class Chart_Data {
 	 * @return string
 	 */
 	public static function unit_key( $unit, $time ) {
-		return 'day' === $unit ? wp_date( 'Y-m-d', $time ) : ( 'week' === $unit ? wp_date( 'o-\WW', $time ) : wp_date( 'Y-m', $time ) );
+		return 'day' === $unit ? Clock::date( 'Y-m-d', $time ) : ( 'week' === $unit ? Clock::date( 'o-\WW', $time ) : Clock::date( 'Y-m', $time ) );
 	}
 
 	/**
@@ -222,19 +222,19 @@ class Chart_Data {
 	 */
 	public static function unit_label( $unit, $time, $long = false ) {
 		if ( 'week' === $unit ) {
-			$time -= ( (int) wp_date( 'N', $time ) - 1 ) * DAY_IN_SECONDS;
+			$time -= ( (int) Clock::date( 'N', $time ) - 1 ) * DAY_IN_SECONDS;
 		}
 
 		if ( 'month' === $unit ) {
-			return wp_date( $long ? 'F Y' : 'M', $time );
+			return Clock::date( $long ? 'F Y' : 'M', $time );
 		}
 
 		if ( $long ) {
 			/* translators: %s: date of a Monday */
-			return 'week' === $unit ? sprintf( __( 'Week of %s', 'dealroot' ), wp_date( get_option( 'date_format' ), $time ) ) : wp_date( get_option( 'date_format' ), $time );
+			return 'week' === $unit ? sprintf( __( 'Week of %s', 'dealroot' ), Clock::date( get_option( 'date_format' ), $time ) ) : Clock::date( get_option( 'date_format' ), $time );
 		}
 
-		return wp_date( 'j.n.', $time );
+		return Clock::date( 'j.n.', $time );
 	}
 
 	/**
@@ -321,7 +321,7 @@ class Chart_Data {
 				self::MAX_ROWS
 			)
 		);
-		$zone  = wp_timezone();
+		$zone  = Clock::zone();
 
 		foreach ( $times as $time ) {
 			$local = ( new \DateTimeImmutable( $time, new \DateTimeZone( 'UTC' ) ) )->setTimezone( $zone );
@@ -501,7 +501,7 @@ class Chart_Data {
 	public static function recent_days( $count = 7 ) {
 		global $wpdb;
 
-		$zone  = wp_timezone();
+		$zone  = Clock::zone();
 		$today = ( new \DateTimeImmutable( 'today', $zone ) );
 		$first = $today->modify( '-' . ( 2 * $count - 1 ) . ' days' );
 		$days  = array();
@@ -510,8 +510,8 @@ class Chart_Data {
 			$day = $today->modify( '-' . $i . ' days' );
 
 			$days[ $day->format( 'Y-m-d' ) ] = array(
-				'label'  => wp_date( 'D', $day->getTimestamp() ),
-				'long'   => wp_date( get_option( 'date_format' ), $day->getTimestamp() ),
+				'label'  => Clock::date( 'D', $day->getTimestamp() ),
+				'long'   => Clock::date( get_option( 'date_format' ), $day->getTimestamp() ),
 				'now'    => 0,
 				'before' => 0,
 			);
@@ -553,7 +553,7 @@ class Chart_Data {
 	public static function month_pace( $currency ) {
 		global $wpdb;
 
-		$zone   = wp_timezone();
+		$zone   = Clock::zone();
 		$start  = ( new \DateTimeImmutable( 'first day of this month', $zone ) )->setTime( 0, 0 );
 		$prev   = $start->modify( '-1 month' );
 		$today  = (int) ( new \DateTimeImmutable( 'now', $zone ) )->format( 'j' );

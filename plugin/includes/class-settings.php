@@ -61,10 +61,13 @@ class Settings {
 				'telegram_enabled'    => 0,
 				'telegram_token'      => '',
 				'telegram_chat_id'    => '',
+				'telegram_relay'      => 0,
 				'telegram_weekly'     => 1,
 				'telegram_morning'    => 1,
+				'telegram_voice'      => 1,
 				'form_alarm'          => 1,
 				'smart_form'          => 1,
+				'voice_form'          => 0,
 				'learn_style'         => 1,
 				'mail_html'           => 1,
 				'mail_from_name'      => '',
@@ -74,6 +77,11 @@ class Settings {
 				'mail_color'          => '#0e4a37',
 				'mail_signature'      => '',
 				'notify_new'          => 0,
+				'notify_routes'       => '',
+				'whatsapp_to'         => '',
+				'signal_to'           => '',
+				'spam_rules'          => 1,
+				'spam_words'          => '',
 				'webhook_url'         => '',
 				'webhook_secret'      => '',
 				'digest_enabled'      => 1,
@@ -161,11 +169,18 @@ class Settings {
 		$out['telegram_chat_id']    = sanitize_text_field( $input['telegram_chat_id'] ?? '' );
 		$out['telegram_weekly']     = empty( $input['telegram_weekly'] ) ? 0 : 1;
 		$out['telegram_morning']    = empty( $input['telegram_morning'] ) ? 0 : 1;
+		$out['telegram_voice']      = empty( $input['telegram_voice'] ) ? 0 : 1;
 		$out['form_alarm']          = empty( $input['form_alarm'] ) ? 0 : 1;
 		$out['smart_form']          = empty( $input['smart_form'] ) ? 0 : 1;
+		$out['voice_form']          = empty( $input['voice_form'] ) ? 0 : 1;
 		$out['learn_style']         = empty( $input['learn_style'] ) ? 0 : 1;
 		$out['mail_html']           = empty( $input['mail_html'] ) ? 0 : 1;
 		$out['notify_new']          = empty( $input['notify_new'] ) ? 0 : 1;
+		$out['notify_routes']       = Routing::sanitize( (string) ( $input['notify_routes'] ?? '' ) );
+		$out['whatsapp_to']         = Messengers::sanitize( (string) ( $input['whatsapp_to'] ?? '' ) );
+		$out['signal_to']           = Messengers::sanitize( (string) ( $input['signal_to'] ?? '' ) );
+		$out['spam_rules']          = empty( $input['spam_rules'] ) ? 0 : 1;
+		$out['spam_words']          = implode( "\n", array_slice( array_unique( array_filter( array_map( static fn( $word ) => mb_substr( sanitize_text_field( $word ), 0, 100 ), preg_split( '/\R/', (string) ( $input['spam_words'] ?? '' ) ) ) ) ), 0, 200 ) );
 		$out['mail_from_name']      = mb_substr( sanitize_text_field( (string) ( $input['mail_from_name'] ?? '' ) ), 0, 80 );
 		$out['mail_from']           = sanitize_email( (string) ( $input['mail_from'] ?? '' ) );
 		$out['mail_reply_to']       = sanitize_email( (string) ( $input['mail_reply_to'] ?? '' ) );
@@ -192,6 +207,9 @@ class Settings {
 			$value       = trim( sanitize_text_field( $input[ $key ] ?? '' ) );
 			$out[ $key ] = ( '' !== $value && self::masked_token( $current[ $key ] ) === $value ) ? $current[ $key ] : $value;
 		}
+
+		// The Dealroot bot stays linked until a bot of one's own is entered or it is disconnected.
+		$out['telegram_relay'] = '' === $out['telegram_token'] ? ( isset( $input['telegram_relay'] ) ? ( empty( $input['telegram_relay'] ) ? 0 : 1 ) : (int) ( $current['telegram_relay'] ?? 0 ) ) : 0;
 
 		// Advice written in the language before is written again.
 		if ( (string) ( $current['team_lang'] ?? '' ) !== $out['team_lang'] ) {

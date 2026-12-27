@@ -67,7 +67,7 @@ class Privacy {
 			$data = array(
 				array(
 					'name'  => __( 'Date', 'dealroot' ),
-					'value' => get_date_from_gmt( $lead->created_at ),
+					'value' => Clock::from_gmt( $lead->created_at ),
 				),
 				array(
 					'name'  => __( 'Form', 'dealroot' ),
@@ -158,6 +158,10 @@ class Privacy {
 
 		if ( Settings::get( 'ai_enabled' ) ) {
 			$text .= '<p>' . __( 'To answer you faster, the text of your enquiry is summarised by a language model on servers of our software provider Dealroot in the European Union, which also helps us write our answer. Your email address and phone number are removed before; the text is not stored there and not used to train the model.', 'dealroot' ) . '</p>';
+		}
+
+		if ( Settings::get( 'voice_form' ) && Settings::get( 'ai_enabled' ) ) {
+			$text .= '<p>' . __( 'If you use the microphone button of a form, your recording is sent to servers of our software provider Dealroot in the European Union, written down there and sorted into the fields of the form, which you check before sending it. Email addresses and phone numbers are taken out before a language model sorts the words. Neither the recording nor the text is stored there.', 'dealroot' ) . '</p>';
 		}
 
 		$text .= '<p>' . __( 'When you place an order, we also store its number, amount and products with the information about how you found us. Your browser keeps the numbers of your last orders and a random key of your last form submission, valid for one day, in its local storage, so an order is counted once and linked to your enquiry.', 'dealroot' ) . '</p>';

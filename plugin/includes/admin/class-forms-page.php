@@ -275,6 +275,14 @@ class Forms_Page {
 
 		Form_Selection::save( $excluded, $custom, $declined );
 
+		// Forms that were not on the screen keep their microphone setting.
+		if ( isset( $_POST['voice_listed'] ) ) {
+			$shown = array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['voice_listed'] ) );
+			$on    = isset( $_POST['voice'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['voice'] ) ) : array();
+
+			\Dealroot\Voice_Form::exclude( array_merge( array_diff( \Dealroot\Voice_Form::excluded(), $shown ), array_diff( $shown, $on ) ) );
+		}
+
 		wp_safe_redirect(
 			add_query_arg(
 				array(
@@ -360,7 +368,7 @@ class Forms_Page {
 						sprintf(
 							/* translators: 1: date and time, 2: number of pages */
 							_n( 'Last scan: %1$s, %2$s page.', 'Last scan: %1$s, %2$s pages.', (int) $scan['pages'], 'dealroot' ),
-							wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $scan['time'] ),
+							\Dealroot\Clock::date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $scan['time'] ),
 							number_format_i18n( (int) $scan['pages'] )
 						)
 					);
@@ -433,6 +441,8 @@ class Forms_Page {
 			echo '<p class="dealroot-empty">' . esc_html__( 'No forms were found on the pages that were scanned.', 'dealroot' ) . '</p>';
 			return;
 		}
+		// Where the microphone of spoken enquiries shows, when that is on.
+		$voice = \Dealroot\Voice_Form::configured();
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="dealroot-panel">
 			<input type="hidden" name="action" value="dealroot_save_forms">
@@ -447,12 +457,15 @@ class Forms_Page {
 						<th scope="col"><?php esc_html_e( 'Type', 'dealroot' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Found on', 'dealroot' ); ?></th>
 						<th scope="col" class="num"><?php esc_html_e( 'Leads', 'dealroot' ); ?></th>
+						<?php if ( $voice ) : ?>
+							<th scope="col" class="dealroot-forms-list__voice"><?php esc_html_e( 'Microphone', 'dealroot' ); ?></th>
+						<?php endif; ?>
 					</tr>
 				</thead>
 				<tbody>
 					<?php foreach ( $rows as $index => $form ) : ?>
 						<tr class="dealroot-forms-list__<?php echo esc_attr( $form['kind'] ); ?>">
-							<?php $this->row( $index, $form, $selection, $counts, $plugins ); ?>
+							<?php $this->row( $index, $form, $selection, $counts, $plugins, $voice ); ?>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
@@ -472,8 +485,9 @@ class Forms_Page {
 	 * @param array $selection Stored selection.
 	 * @param array $counts    Leads per form.
 	 * @param array $plugins   Plugin key => integration class.
+	 * @param bool  $voice     Whether to show the switch for the microphone.
 	 */
-	private function row( $index, array $form, array $selection, array $counts, array $plugins ) {
+	private function row( $index, array $form, array $selection, array $counts, array $plugins, $voice = false ) {
 		$field = 'dealroot-form-' . $index;
 		$leads = null;
 
@@ -567,6 +581,33 @@ class Forms_Page {
 		?>
 		<td><?php $this->pages( $form ); ?></td>
 		<td class="num"><?php echo null === $leads ? '—' : esc_html( number_format_i18n( $leads ) ); ?></td>
+		<?php
+		if ( $voice ) {
+			$this->voice_cell( $index, $form );
+		}
+	}
+
+	/**
+	 * The switch for the microphone of a form that can be told apart on the page.
+	 *
+	 * @param int   $index Row number.
+	 * @param array $form  Form.
+	 */
+	private function voice_cell( $index, array $form ) {
+		$key = \Dealroot\Voice_Form::form_key( $form );
+
+		if ( '' === $key ) {
+			echo '<td class="dealroot-forms-list__voice"></td>';
+			return;
+		}
+
+		$field = 'dealroot-voice-' . $index;
+		?>
+		<td class="dealroot-forms-list__voice">
+			<input type="hidden" name="voice_listed[]" value="<?php echo esc_attr( $key ); ?>">
+			<label class="screen-reader-text" for="<?php echo esc_attr( $field ); ?>"><?php esc_html_e( 'Speak instead of typing', 'dealroot' ); ?></label>
+			<input type="checkbox" class="dealroot-switch" id="<?php echo esc_attr( $field ); ?>" name="voice[]" value="<?php echo esc_attr( $key ); ?>"<?php checked( ! in_array( $key, \Dealroot\Voice_Form::excluded(), true ) ); ?>>
+		</td>
 		<?php
 	}
 

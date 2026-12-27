@@ -37,7 +37,7 @@ class Form_Stats {
 	public static function start_counting() {
 		global $wpdb;
 
-		$today = wp_date( 'Y-m-d' );
+		$today = Clock::date( 'Y-m-d' );
 
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day >= %s', Installer::forms_table(), $today ) );
 		update_option( self::SINCE_OPTION, $today, false );
@@ -311,7 +311,7 @@ class Form_Stats {
 			return 0;
 		}
 
-		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', Installer::forms_table(), wp_date( 'Y-m-d', time() - (int) $days * DAY_IN_SECONDS ) ) );
+		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', Installer::forms_table(), Clock::date( 'Y-m-d', time() - (int) $days * DAY_IN_SECONDS ) ) );
 	}
 
 	/**
@@ -324,7 +324,7 @@ class Form_Stats {
 	private static function left_today( $form, $field ) {
 		global $wpdb;
 
-		$day = wp_date( 'Y-m-d' );
+		$day = Clock::date( 'Y-m-d' );
 
 		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT left_at FROM %i WHERE hash = %s', Installer::forms_table(), md5( $day . '|' . $form . '|' . $field ) ) ) > 0;
 	}
@@ -339,7 +339,7 @@ class Form_Stats {
 	private static function exists( $form, $field ) {
 		global $wpdb;
 
-		$day = wp_date( 'Y-m-d' );
+		$day = Clock::date( 'Y-m-d' );
 
 		return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i WHERE hash = %s', Installer::forms_table(), md5( $day . '|' . $form . '|' . $field ) ) );
 	}
@@ -354,10 +354,10 @@ class Form_Stats {
 		global $wpdb;
 
 		if ( '' === $form ) {
-			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE day = %s AND field = ''", Installer::forms_table(), wp_date( 'Y-m-d' ) ) );
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE day = %s AND field = ''", Installer::forms_table(), Clock::date( 'Y-m-d' ) ) );
 		}
 
-		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE day = %s AND form = %s AND field <> ''", Installer::forms_table(), wp_date( 'Y-m-d' ), $form ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE day = %s AND form = %s AND field <> ''", Installer::forms_table(), Clock::date( 'Y-m-d' ), $form ) );
 	}
 
 	/**
@@ -373,7 +373,7 @@ class Form_Stats {
 	private static function add( $form, $field, $starts, $sent, $left_at ) {
 		global $wpdb;
 
-		$day = wp_date( 'Y-m-d' );
+		$day = Clock::date( 'Y-m-d' );
 
 		$result = $wpdb->query(
 			$wpdb->prepare(

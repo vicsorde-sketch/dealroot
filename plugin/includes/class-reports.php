@@ -37,7 +37,7 @@ class Reports {
 	 */
 	public static $data_driven_fallback = false;
 
-	const GROUP_COLUMNS = array( 'channel', 'last_channel', 'source', 'last_source', 'campaign', 'last_campaign', 'landing_page', 'form_name', 'device', 'browser', 'country', 'city' );
+	const GROUP_COLUMNS = array( 'channel', 'last_channel', 'source', 'last_source', 'campaign', 'last_campaign', 'landing_page', 'form_name', 'device', 'browser', 'country', 'city', 'search_term' );
 
 	/**
 	 * Dimensions about the visitor rather than the way they came. Contact clicks are not
@@ -74,6 +74,7 @@ class Reports {
 			'channel'  => __( 'Channel', 'dealroot' ),
 			'source'   => __( 'Source', 'dealroot' ),
 			'campaign' => __( 'Campaign', 'dealroot' ),
+			'search'   => __( 'Search query', 'dealroot' ),
 			'landing'  => __( 'Landing page', 'dealroot' ),
 			'form'     => __( 'Form', 'dealroot' ),
 			'device'   => __( 'Device', 'dealroot' ),
@@ -102,6 +103,8 @@ class Reports {
 				return 'landing_page';
 			case 'form':
 				return 'form_name';
+			case 'search':
+				return 'search_term';
 			case 'device':
 			case 'browser':
 			case 'country':
@@ -119,7 +122,7 @@ class Reports {
 	 * @return array{0: string, 1: string} From and to in Y-m-d H:i:s UTC; empty means open.
 	 */
 	public static function range( $period ) {
-		$tz    = wp_timezone();
+		$tz    = Clock::zone();
 		$now   = new \DateTimeImmutable( 'now', $tz );
 		$utc   = new \DateTimeZone( 'UTC' );
 		$start = null;
@@ -190,7 +193,7 @@ class Reports {
 			return array( '', '' );
 		}
 
-		$tz    = wp_timezone();
+		$tz    = Clock::zone();
 		$utc   = new \DateTimeZone( 'UTC' );
 		$start = new \DateTimeImmutable( $from, $utc );
 		$end   = '' !== $to ? new \DateTimeImmutable( $to, $utc ) : new \DateTimeImmutable( 'now', $utc );
@@ -261,8 +264,8 @@ class Reports {
 	 */
 	public static function sql_days( $from, $to ) {
 		return array(
-			'' !== $from ? get_date_from_gmt( $from, 'Y-m-d' ) : '1000-01-01',
-			'' !== $to ? get_date_from_gmt( $to, 'Y-m-d' ) : '9999-12-31',
+			'' !== $from ? Clock::from_gmt( $from, 'Y-m-d' ) : '1000-01-01',
+			'' !== $to ? Clock::from_gmt( $to, 'Y-m-d' ) : '9999-12-31',
 		);
 	}
 
@@ -344,7 +347,7 @@ class Reports {
 		}
 
 		// Clicks share the attribution columns, not the form or the visitor.
-		if ( 'form' !== $dimension && ! in_array( $dimension, self::VISITOR_DIMENSIONS, true ) ) {
+		if ( ! in_array( $dimension, array( 'form', 'search' ), true ) && ! in_array( $dimension, self::VISITOR_DIMENSIONS, true ) ) {
 			foreach ( Events::counts( $from, $to, $column, $split ) as $grp => $counts ) {
 				$key = self::group_key( $dimension, (string) $grp );
 
@@ -936,7 +939,7 @@ class Reports {
 		$visit = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(day) FROM %i', Installer::visits_table() ) );
 		// phpcs:enable
 
-		$days  = array_filter( array( '' !== $lead ? get_date_from_gmt( $lead, 'Y-m-d' ) : '', $visit ) );
+		$days  = array_filter( array( '' !== $lead ? Clock::from_gmt( $lead, 'Y-m-d' ) : '', $visit ) );
 		$since = $days ? (string) min( $days ) : '';
 
 		return $since;
@@ -1097,6 +1100,10 @@ class Reports {
 
 		if ( 'browser' === $dimension && '' !== $key ) {
 			return Devices::browser_label( $key );
+		}
+
+		if ( 'search' === $dimension && '' === $key ) {
+			return __( 'No search known', 'dealroot' );
 		}
 
 		if ( '' === $key || '(direct)' === $key ) {

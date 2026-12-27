@@ -340,7 +340,7 @@ class Feed {
 			$rows[] = array(
 				'lead_id'       => (int) $lead->id,
 				'date'          => self::local_date( $lead->created_at ),
-				'created_at'    => get_date_from_gmt( $lead->created_at, 'Y-m-d H:i:s' ),
+				'created_at'    => Clock::from_gmt( $lead->created_at, 'Y-m-d H:i:s' ),
 				'status'        => $lead->status,
 				'won_date'      => $lead->won_at ? self::local_date( $lead->won_at ) : '',
 				'value'         => null !== $lead->value ? (float) $lead->value : '',
@@ -459,7 +459,7 @@ class Feed {
 	 * @return string
 	 */
 	private static function local_date( $gmt ) {
-		return get_date_from_gmt( (string) $gmt, 'Y-m-d' );
+		return Clock::from_gmt( (string) $gmt, 'Y-m-d' );
 	}
 
 	/**

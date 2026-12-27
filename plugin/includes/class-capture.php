@@ -39,6 +39,11 @@ class Capture {
 			return 0;
 		}
 
+		// Log in, register or a forgotten password is never an enquiry, whichever plugin built it.
+		if ( self::is_account( (string) $form_name, $fields ) ) {
+			return 0;
+		}
+
 		$fields = self::normalize_fields( $fields );
 
 		/**
@@ -135,6 +140,42 @@ class Capture {
 	 */
 	public static function contact_of( array $fields ) {
 		return self::contact_details( self::normalize_fields( $fields ) );
+	}
+
+	/**
+	 * Whether a form belongs to an account: log in, register, a forgotten or new password, the
+	 * account's details or a coupon. Told by the names of its fields, a password field, or a name
+	 * of the form that says so when nobody could write a message in it.
+	 *
+	 * @param string $form_name Form title.
+	 * @param array  $fields    Raw fields: label, name, type, value.
+	 * @return bool
+	 */
+	public static function is_account( $form_name, array $fields ) {
+		$message = false;
+
+		foreach ( $fields as $field ) {
+			$type = strtolower( (string) ( $field['type'] ?? '' ) );
+			$name = (string) ( $field['name'] ?? '' );
+
+			if ( 'password' === $type || preg_match( '/^(user_login|log|pwd|pass[12]?|password\d?|user_pass(word)?|rp_key|new_?password|confirm_?password|password_?confirm(ation)?|current_?password|coupon_code|account_\w+)$/i', $name ) ) {
+				return true;
+			}
+
+			$message = $message || 'textarea' === $type;
+		}
+
+		return ! $message && (bool) preg_match( '/(password|passwort|kennwort|mot de passe|contraseña|wachtwoord|hasło|пароль|\blog ?in\b|sign ?in|einloggen|connexion|iniciar sesión|accedi|inloggen|logowanie|вход|увійти|forgot|vergessen|oublié|olvidad|dimenticat|vergeten|zapomnia|забули|забыли)/iu', $form_name );
+	}
+
+	/**
+	 * Fields as Dealroot stores them, e.g. of an entry saved before Dealroot.
+	 *
+	 * @param array $fields Raw fields: label, name, type, value.
+	 * @return array
+	 */
+	public static function clean_fields( array $fields ) {
+		return self::normalize_fields( $fields );
 	}
 
 	/**

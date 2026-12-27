@@ -31,7 +31,7 @@ class Visits {
 		global $wpdb;
 
 		$row = array(
-			'day'          => wp_date( 'Y-m-d' ),
+			'day'          => Clock::date( 'Y-m-d' ),
 			'channel'      => Attribution::channel( $touch ),
 			'source'       => mb_substr( Attribution::source( $touch ), 0, 191 ),
 			'medium'       => mb_substr( Attribution::medium( $touch ), 0, 191 ),
@@ -151,7 +151,7 @@ class Visits {
 	 * @return object[]
 	 */
 	public static function summed( $name, $start, $end, callable $query ) {
-		$today = wp_date( 'Y-m-d' );
+		$today = Clock::date( 'Y-m-d' );
 		$rows  = array();
 
 		if ( $start < $today ) {
@@ -195,7 +195,7 @@ class Visits {
 	public static function recent( $days ) {
 		global $wpdb;
 
-		$since = wp_date( 'Y-m-d', time() - ( max( 1, (int) $days ) - 1 ) * DAY_IN_SECONDS );
+		$since = Clock::date( 'Y-m-d', time() - ( max( 1, (int) $days ) - 1 ) * DAY_IN_SECONDS );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(visits) FROM %i WHERE day >= %s', Installer::visits_table(), $since ) );
@@ -227,7 +227,7 @@ class Visits {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$deleted = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', Installer::visits_table(), wp_date( 'Y-m-d', time() - (int) $days * DAY_IN_SECONDS ) ) );
+		$deleted = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', Installer::visits_table(), Clock::date( 'Y-m-d', time() - (int) $days * DAY_IN_SECONDS ) ) );
 
 		if ( $deleted ) {
 			self::forget_sums();

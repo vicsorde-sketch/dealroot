@@ -220,7 +220,7 @@ class Telegram_Assistant {
 			'command',
 			array(
 				'text'   => mb_substr( $text, 0, 2000 ),
-				'today'  => wp_date( 'Y-m-d' ),
+				'today'  => Clock::date( 'Y-m-d' ),
 				'people' => self::people(),
 			),
 			90
@@ -349,7 +349,7 @@ class Telegram_Assistant {
 
 			case 'note':
 				$note = trim( (string) ( $order['message'] ?? '' ) );
-				$line = wp_date( get_option( 'date_format' ) ) . ': ' . ( '' !== $note ? $note : $text );
+				$line = Clock::date( get_option( 'date_format' ) ) . ': ' . ( '' !== $note ? $note : $text );
 
 				Leads::update( (int) $lead->id, array( 'note' => trim( (string) $lead->note . "\n" . $line ) ) );
 				/* translators: %s: name */
@@ -410,7 +410,7 @@ class Telegram_Assistant {
 			$lines[] = sprintf(
 				/* translators: 1: time, 2: where the visitor came from */
 				__( 'Linked to the click on your phone number at %1$s – from %2$s. The call now counts for this source.', 'dealroot' ),
-				wp_date( get_option( 'time_format' ), (int) strtotime( $click->created_at . ' UTC' ) ),
+				Clock::date( get_option( 'time_format' ), (int) strtotime( $click->created_at . ' UTC' ) ),
 				Attribution::channel_label( (string) $click->channel ) . ( '' !== (string) $click->campaign ? ', ' . $click->campaign : '' )
 			);
 			$buttons[] = array(
@@ -700,7 +700,7 @@ class Telegram_Assistant {
 	 * @param string $note What it is about, optional.
 	 */
 	private static function follow_up( $lead, $date, $time, $note ) {
-		$when = '' !== $date ? date_create_immutable( $date . ' ' . ( '' !== $time ? $time : '09:00' ), wp_timezone() ) : false;
+		$when = '' !== $date ? date_create_immutable( $date . ' ' . ( '' !== $time ? $time : '09:00' ), Clock::zone() ) : false;
 
 		if ( ! $when || $when->getTimestamp() <= time() ) {
 			self::say( __( 'When should I remind you? Please say a day, e.g. “on Friday” or “tomorrow at 10”.', 'dealroot' ), $lead );
@@ -722,7 +722,7 @@ class Telegram_Assistant {
 				/* translators: 1: name, 2: date and time */
 				__( '✓ I will remind you of %1$s on %2$s.', 'dealroot' ),
 				self::name( $lead ),
-				wp_date( 'l, ' . get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $when->getTimestamp() )
+				Clock::date( 'l, ' . get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $when->getTimestamp() )
 			),
 			$lead
 		);

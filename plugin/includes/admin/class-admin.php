@@ -112,6 +112,7 @@ class Admin {
 		add_action( 'admin_menu', array( $this, 'menu' ) );
 		// After every plugin changed the menu, before it is shown.
 		add_action( 'admin_init', array( new Settings_Page(), 'register_settings' ) );
+		add_action( 'admin_post_dealroot_messenger_test', array( new Settings_Page(), 'handle_messenger_test' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
 		add_action( 'admin_post_dealroot_update_lead', array( $this, 'handle_update' ) );
 		add_action( 'admin_post_dealroot_export', array( new Export(), 'handle' ) );
@@ -125,7 +126,6 @@ class Admin {
 		( new Live_Page() )->register();
 		( new Setup_Page() )->register();
 		( new Review_Ask() )->register();
-		( new Time_Zone_Check() )->register();
 		add_action( 'in_admin_header', array( $this, 'quiet_notices' ), PHP_INT_MAX );
 		( new Ai_View() )->register();
 
@@ -135,6 +135,7 @@ class Admin {
 		( new Features_Page() )->register();
 		( new Report_Page() )->register();
 		add_filter( 'plugin_action_links_' . plugin_basename( DEALROOT_FILE ), array( $this, 'action_links' ) );
+		add_filter( 'plugin_row_meta', array( $this, 'row_meta' ), 10, 2 );
 		add_filter( 'set-screen-option', array( $this, 'save_screen_option' ), 10, 3 );
 		add_filter( 'admin_body_class', array( $this, 'body_class' ) );
 		add_filter( 'submenu_file', array( $this, 'submenu_file' ) );
@@ -354,6 +355,8 @@ class Admin {
 		if ( $hook === $this->setup_hook || $hook === $this->settings_hook ) {
 			wp_enqueue_script( 'dealroot-telegram', DEALROOT_URL . 'assets/js/telegram-connect.js', array(), Plugin::asset_version( 'assets/js/telegram-connect.js' ), true );
 			wp_localize_script( 'dealroot-telegram', 'dealrootTelegram', Setup_Page::telegram_script_data() );
+			wp_enqueue_script( 'dealroot-telegram-oneclick', DEALROOT_URL . 'assets/js/telegram-oneclick.js', array(), Plugin::asset_version( 'assets/js/telegram-oneclick.js' ), true );
+			wp_localize_script( 'dealroot-telegram-oneclick', 'dealrootTelegramOneclick', \Dealroot\Telegram_Relay::script_data() );
 		}
 
 		if ( $hook === $this->live_hook ) {
@@ -560,7 +563,7 @@ class Admin {
 		$created = current_time( 'mysql', true );
 
 		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
-			$local   = new \DateTimeImmutable( $date . ' ' . wp_date( 'H:i:s' ), wp_timezone() );
+			$local   = new \DateTimeImmutable( $date . ' ' . \Dealroot\Clock::date( 'H:i:s' ), \Dealroot\Clock::zone() );
 			$created = $local->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
 		}
 
@@ -784,6 +787,26 @@ class Admin {
 		}
 
 		return $links;
+	}
+
+	/**
+	 * Documentation and support forum below the description on the plugins screen.
+	 *
+	 * @param array  $meta Links.
+	 * @param string $file Plugin the row belongs to.
+	 * @return array
+	 */
+	public function row_meta( $meta, $file ) {
+		$url = plugin_basename( DEALROOT_FILE ) === $file ? Shell::support_url() : '';
+
+		if ( '' === $url ) {
+			return $meta;
+		}
+
+		$meta[] = '<a href="https://dealroot.net/docs/" target="_blank" rel="noopener">' . esc_html__( 'Documentation', 'dealroot' ) . '</a>';
+		$meta[] = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Support forum', 'dealroot' ) . '</a>';
+
+		return $meta;
 	}
 
 	/**

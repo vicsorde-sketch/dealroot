@@ -824,6 +824,49 @@ class Ai {
 	}
 
 	/**
+	 * A form filled in from what a visitor said aloud: the words written down and the value for
+	 * each field that was said. The form goes first in the body, the recording right after it.
+	 *
+	 * @param string $audio  Bytes of the recording, WebM, Ogg or MP4 from the browser.
+	 * @param array  $fields Fields: key, label, type and options.
+	 * @param string $lang   Language of the page, e.g. "de".
+	 * @return array{text: string, fields: array<string, string>}|\WP_Error
+	 */
+	public static function voice_form( $audio, array $fields, $lang ) {
+		if ( ! self::enabled() ) {
+			return new \WP_Error( 'ai_off', __( 'Turn on the AI assistant in the settings first.', 'dealroot' ) );
+		}
+
+		$form = (string) wp_json_encode(
+			array(
+				'lang'   => $lang,
+				'today'  => wp_date( 'Y-m-d' ),
+				'fields' => array_values( $fields ),
+			),
+			JSON_UNESCAPED_UNICODE
+		);
+
+		$result = self::send( 'POST', '/v1/ai/voice-form', $form . $audio, true, 90, false, array( 'X-Dealroot-Form-Length' => (string) strlen( $form ) ) );
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		self::remember_usage( $result );
+
+		$values = array();
+
+		foreach ( (array) ( $result['fields'] ?? array() ) as $key => $value ) {
+			$values[ (string) $key ] = sanitize_textarea_field( (string) $value );
+		}
+
+		return array(
+			'text'   => sanitize_textarea_field( (string) ( $result['text'] ?? '' ) ),
+			'fields' => $values,
+		);
+	}
+
+	/**
 	 * Why no answer is written for an insulting message.
 	 *
 	 * @return string
@@ -1552,7 +1595,7 @@ class Ai {
 		}
 
 		$left   = max( 0, (int) $usage['draft']['limit'] - (int) $usage['draft']['used'] );
-		$resets = wp_date( get_option( 'date_format' ), ! empty( $usage['resets'] ) ? (int) $usage['resets'] : strtotime( 'first day of next month' ) );
+		$resets = Clock::date( get_option( 'date_format' ), ! empty( $usage['resets'] ) ? (int) $usage['resets'] : strtotime( 'first day of next month' ) );
 
 		if ( ! $left ) {
 			return ! empty( $usage['slow'] )

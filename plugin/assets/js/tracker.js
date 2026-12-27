@@ -327,7 +327,7 @@
 	 * and which form is being filled in, never what is typed. A random key, kept for this tab
 	 * only, tells the pages of one visitor apart.
 	 */
-	var live = { form: '', state: '', nudge: '', nudged: '', active: Date.now(), opened: Date.now(), reported: false, section: '', fast: false, timer: 0, sent: 0 };
+	var live = { model: '', form: '', state: '', nudge: '', nudged: '', active: Date.now(), opened: Date.now(), reported: false, section: '', fast: false, timer: 0, sent: 0 };
 
 	function liveKey() {
 		try {
@@ -348,6 +348,36 @@
 		}
 	}
 
+	// The model of the device, which Android browsers no longer put in the user agent but tell
+	// scripts that ask, e.g. "SM-S921B" for a Galaxy S24, so the live screen can name it. An iPad
+	// presents itself as a Mac, and only its touch screen gives it away. Asked once per tab.
+	function liveModel() {
+		try {
+			var known = window.sessionStorage.getItem( 'dealroot_m' );
+
+			if ( null !== known ) {
+				live.model = known;
+				return;
+			}
+		} catch ( e ) {}
+
+		function keep( model ) {
+			live.model = trim( String( model || '' ), 40 );
+
+			try {
+				window.sessionStorage.setItem( 'dealroot_m', live.model );
+			} catch ( e ) {}
+		}
+
+		if ( /Macintosh/.test( navigator.userAgent ) && navigator.maxTouchPoints > 1 ) {
+			keep( 'iPad' );
+		} else if ( /Android/.test( navigator.userAgent ) && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues ) {
+			navigator.userAgentData.getHighEntropyValues( [ 'model' ] ).then( function ( values ) {
+				keep( values.model );
+			} ).catch( function () {} );
+		}
+	}
+
 	function livePing() {
 		var key = liveKey();
 
@@ -361,7 +391,7 @@
 		live.sent = Date.now();
 		live.reported = true;
 
-		var data = { id: key, page: trim( window.location.pathname, 191 ), title: trim( document.title, 191 ), form: trim( live.form, 191 ), state: live.state, nudge: trim( live.nudge, 100 ), nudge_state: live.nudged, open: Math.round( ( Date.now() - live.opened ) / 1000 ), section: trim( live.section, 100 ), staff: config.staff ? 1 : 0 };
+		var data = { id: key, page: trim( window.location.pathname, 191 ), title: trim( document.title, 191 ), form: trim( live.form, 191 ), state: live.state, nudge: trim( live.nudge, 100 ), nudge_state: live.nudged, open: Math.round( ( Date.now() - live.opened ) / 1000 ), section: trim( live.section, 100 ), staff: config.staff ? 1 : 0, model: live.model };
 
 		// The answer can hold a message sent from the live screen, and tells whether someone
 		// watches it, which makes the page report more often.
@@ -529,7 +559,7 @@
 			}
 		}
 
-		if ( ! form || matchesAny( form, NOT_ENQUIRIES ) || ! form.querySelector( 'input[type="email"], input[type="tel"], textarea' ) ) {
+		if ( ! form || matchesAny( form, NOT_ENQUIRIES ) || isAccountForm( form ) || ! form.querySelector( 'input[type="email"], input[type="tel"], textarea' ) ) {
 			return '';
 		}
 
@@ -547,6 +577,7 @@
 		live.fast = watchedBefore();
 		live.sent = Date.now();
 		watchSections();
+		liveModel();
 		window.setTimeout( function () {
 			livePing();
 			schedule();
@@ -962,9 +993,41 @@
 		}
 	}
 
+	/*
+	 * Forms of an account, never an enquiry: log in, register, forgotten or new password, edit the
+	 * account or an address, a coupon. Told by their markup, the names of their fields and the
+	 * words on their button, in the languages of Dealroot, so it works in any theme or plugin.
+	 */
+	var ACCOUNT_FORMS = '#loginform, #registerform, #lostpasswordform, #resetpassform, .login-form, .post-password-form, .woocommerce-form-login, .woocommerce-form-register, .woocommerce-ResetPassword, .lost_reset_password, .woocommerce-EditAccountForm, .edit-account, .woocommerce-address-fields, .checkout_coupon, .woocommerce-form-coupon, .um-login, .um-password, .um-register, .bbp-login-form, .elementor-login, .tml, .pmpro_form, .rcp_form, .mepr-signup-form, .mepr-login-form, form[name="loginform"], form[name="registerform"], form[name="lostpasswordform"], form[name="resetpassform"], form[action*="wp-login.php"], form[action*="lostpassword"], form[action*="lost-password"], form[action*="resetpass"], form[action*="reset-password"], form[action*="/login"], form[action*="/register"], form[action*="/my-account"]';
+	var ACCOUNT_FIELDS = /^(user_login|log|pwd|pass[12]?|password\d?|user_pass(word)?|rp_key|new_?password|confirm_?password|password_?confirm(ation)?|current_?password|login|username|user_?name|coupon_code|account_\w+)$/i;
+	var ACCOUNT_WORDS = /(password|passwort|kennwort|mot de passe|contraseña|wachtwoord|hasło|пароль|\blog ?in\b|sign ?in|einloggen|connexion|iniciar sesión|accedi|inloggen|zaloguj|увійти|войти|reset|forgot|vergessen|oublié|olvidad|dimenticat|vergeten|zapomnia|забули|забыли)/i;
+
+	function isAccountForm( form ) {
+		if ( ! form || ! form.querySelector ) {
+			return false;
+		}
+
+		if ( matchesAny( form, ACCOUNT_FORMS ) || form.querySelector( 'input[type="password"]' ) ) {
+			return true;
+		}
+
+		var named = Array.prototype.some.call( form.querySelectorAll( 'input[name]' ), function ( field ) {
+			return 'hidden' !== ( field.type || '' ).toLowerCase() && ACCOUNT_FIELDS.test( field.name );
+		} );
+
+		if ( named ) {
+			return true;
+		}
+
+		// Only the button: a heading "Contact us about your account" is still an enquiry.
+		var button = form.querySelector( 'button[type="submit"], input[type="submit"], button:not([type])' );
+
+		return !! button && ! form.querySelector( 'textarea' ) && ACCOUNT_WORDS.test( button.value || button.textContent || '' );
+	}
+
 	function captureForm( form ) {
 		try {
-			if ( ! form || ! form.matches || form.matches( HANDLED ) ) {
+			if ( ! form || ! form.matches || form.matches( HANDLED ) || isAccountForm( form ) ) {
 				return;
 			}
 			if ( isCheckout( form ) ) {
@@ -1200,7 +1263,7 @@
 	}
 
 	function foundForm( form ) {
-		if ( matchesAny( form, NOT_ENQUIRIES ) || form.querySelector( 'input[type="password"]' ) || ! form.querySelector( 'input[type="email"], input[type="tel"], textarea' ) ) {
+		if ( matchesAny( form, NOT_ENQUIRIES ) || isAccountForm( form ) || ! form.querySelector( 'input[type="email"], input[type="tel"], textarea' ) ) {
 			return;
 		}
 		if ( config.declined && inSelection( form, config.declined ) ) {
@@ -2038,7 +2101,7 @@
 
 	function isLeadForm( form ) {
 		try {
-			if ( form.matches( NOT_LEAD_FORMS ) ) {
+			if ( form.matches( NOT_LEAD_FORMS ) || isAccountForm( form ) ) {
 				return false;
 			}
 			if ( form.matches( HANDLED ) || inSelection( form, config.forms ) ) {

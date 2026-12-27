@@ -240,7 +240,7 @@ class Lead_View {
 					</p>
 					<p>
 						<label for="dealroot-date"><?php esc_html_e( 'Date', 'dealroot' ); ?></label>
-						<input type="date" id="dealroot-date" name="date" value="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>">
+						<input type="date" id="dealroot-date" name="date" value="<?php echo esc_attr( \Dealroot\Clock::date( 'Y-m-d' ) ); ?>">
 					</p>
 				</section>
 			</div>
@@ -274,7 +274,7 @@ class Lead_View {
 	 * @return string
 	 */
 	private function summary( $lead ) {
-		$when = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $lead->created_at . ' UTC' ) );
+		$when = \Dealroot\Clock::date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $lead->created_at . ' UTC' ) );
 
 		if ( 'manual' === $lead->form_plugin ) {
 			/* translators: %s: date and time */
@@ -511,7 +511,7 @@ class Lead_View {
 							_n( 'Bought %1$s time for %2$s, customer since %3$s.', 'Bought %1$s times for %2$s, customer since %3$s.', $customer['won'], 'dealroot' ),
 							number_format_i18n( $customer['won'] ),
 							Format::money_list( $customer['revenue'] ),
-							wp_date( get_option( 'date_format' ), (int) strtotime( $customer['since'] . ' UTC' ) )
+							\Dealroot\Clock::date( get_option( 'date_format' ), (int) strtotime( $customer['since'] . ' UTC' ) )
 						)
 					);
 					?>
@@ -521,7 +521,7 @@ class Lead_View {
 				<?php foreach ( $related as $other ) : ?>
 					<li>
 						<span>
-							<a href="<?php echo esc_url( Shell::url( Admin::PAGE, array( 'lead' => (int) $other->id ) ) ); ?>"><?php echo esc_html( wp_date( get_option( 'date_format' ), strtotime( $other->created_at . ' UTC' ) ) ); ?></a>
+							<a href="<?php echo esc_url( Shell::url( Admin::PAGE, array( 'lead' => (int) $other->id ) ) ); ?>"><?php echo esc_html( \Dealroot\Clock::date( get_option( 'date_format' ), strtotime( $other->created_at . ' UTC' ) ) ); ?></a>
 							<span class="dealroot-sub"><?php echo esc_html( '' !== $other->form_name ? $other->form_name : Attribution::channel_label( $other->channel ) ); ?></span>
 						</span>
 						<span class="dealroot-status dealroot-status--<?php echo esc_attr( $other->status ); ?>"><?php echo esc_html( $statuses[ $other->status ] ?? $other->status ); ?></span>
@@ -896,7 +896,7 @@ class Lead_View {
 		$created     = strtotime( $lead->created_at . ' UTC' );
 		$entries     = array();
 
-		if ( 'manual' === $lead->form_plugin || ( empty( $attribution['first'] ) && '' !== $lead->channel ) ) {
+		if ( 'manual' === $lead->form_plugin || ( empty( $attribution['first'] ) && '' !== $lead->channel && '' === \Dealroot\Source_Fallback::given( $lead ) ) ) {
 			$rows = array_filter(
 				array(
 					__( 'Source', 'dealroot' )   => $lead->source,
@@ -915,7 +915,9 @@ class Lead_View {
 			$entries[] = array(
 				'time'  => null,
 				'title' => __( 'No tracking data', 'dealroot' ),
-				'text'  => __( 'The visitor may have declined cookies, or the form was submitted before tracking was enabled.', 'dealroot' ),
+				'text'  => 'none' === ( $attribution['from'] ?? '' )
+					? __( 'The visitor may have declined cookies, paid in another browser, or the order came from the shop itself. Counted as direct, as analytics tools count visits of unknown origin.', 'dealroot' )
+					: __( 'The visitor may have declined cookies, or the form was submitted before tracking was enabled.', 'dealroot' ),
 				'tone'  => 'quiet',
 			);
 		} else {
@@ -925,6 +927,10 @@ class Lead_View {
 
 			if ( $journey && (int) ( $journey['n'] ?? 1 ) > 1 ) {
 				$first['text'] = self::visits_text( $journey, $created );
+			}
+
+			if ( 'woocommerce' === ( $attribution['from'] ?? '' ) ) {
+				$first['text'] = __( 'As WooCommerce recorded it with the order: Dealroot saw no visit, e.g. because cookies were declined.', 'dealroot' );
 			}
 
 			$entries[] = $first;
@@ -981,6 +987,21 @@ class Lead_View {
 		$entries = (array) apply_filters( 'dealroot_lead_timeline', $entries, $lead );
 
 		// Entries keep their order when they have no time or the same time.
+		$spam = 'spam' === $lead->status ? (array) json_decode( (string) ( $lead->spam_reasons ?? '' ), true ) : array();
+
+		if ( $spam ) {
+			array_unshift(
+				$entries,
+				array(
+					'time'  => null,
+					'title' => __( 'Marked as spam by the filter', 'dealroot' ),
+					/* translators: %s: reasons, e.g. "3 links in the message, a throwaway email address" */
+					'text'  => sprintf( __( 'Because of %s. Not spam? Set another status, and this sender gets through from now on.', 'dealroot' ), implode( ', ', \Dealroot\Spam_Filter::explain( $spam ) ) ),
+					'tone'  => 'quiet',
+				)
+			);
+		}
+
 		foreach ( $entries as $position => $entry ) {
 			$entries[ $position ]['position'] = $position;
 		}
@@ -1023,7 +1044,7 @@ class Lead_View {
 			<div class="dealroot-timeline__head">
 				<span class="dealroot-timeline__title"><?php echo esc_html( (string) ( $entry['title'] ?? '' ) ); ?></span>
 				<?php if ( ! empty( $entry['time'] ) ) : ?>
-					<time class="dealroot-timeline__time" datetime="<?php echo esc_attr( gmdate( 'c', (int) $entry['time'] ) ); ?>"><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $entry['time'] ) ); ?></time>
+					<time class="dealroot-timeline__time" datetime="<?php echo esc_attr( gmdate( 'c', (int) $entry['time'] ) ); ?>"><?php echo esc_html( \Dealroot\Clock::date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $entry['time'] ) ); ?></time>
 				<?php endif; ?>
 			</div>
 			<?php if ( ! empty( $entry['text'] ) ) : ?>
@@ -1428,15 +1449,17 @@ class Lead_View {
 				<input type="text" inputmode="decimal" id="dealroot-value" name="value" value="<?php echo null === $value ? '' : esc_attr( number_format_i18n( (float) $value, 2 ) ); ?>" placeholder="0">
 				<input type="text" name="currency" maxlength="3" class="dealroot-money__currency" value="<?php echo esc_attr( $currency ); ?>" aria-label="<?php esc_attr_e( 'Currency', 'dealroot' ); ?>">
 			</span>
-			<span class="description">
-				<?php
-				if ( $guessed ) {
-					esc_html_e( 'Filled in from the budget named in the enquiry. Change it to the real amount when the deal is won.', 'dealroot' );
-				} else {
-					esc_html_e( 'Set the status to Won and enter the amount. The sale then counts in your reports and can be reported to Google Ads.', 'dealroot' );
-				}
-				?>
-			</span>
+			<?php if ( $guessed || null === $value ) : ?>
+				<span class="description">
+					<?php
+					if ( $guessed ) {
+						esc_html_e( 'Filled in from the budget named in the enquiry. Change it to the real amount when the deal is won.', 'dealroot' );
+					} else {
+						esc_html_e( 'Set the status to Won and enter the amount. The sale then counts in your reports and can be reported to Google Ads.', 'dealroot' );
+					}
+					?>
+				</span>
+			<?php endif; ?>
 		</div>
 
 		<div class="dealroot-field">

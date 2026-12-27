@@ -92,13 +92,13 @@ class Report_Page {
 				list( $from, $to ) = array( $to, $from );
 			}
 
-			$tz = wp_timezone();
+			$tz = \Dealroot\Clock::zone();
 
 			return array(
 				'key'   => $from . '_' . $to,
 				'from'  => $from,
 				'to'    => $to,
-				'label' => wp_date( $format, ( new \DateTimeImmutable( $from, $tz ) )->getTimestamp() ) . ' – ' . wp_date( $format, ( new \DateTimeImmutable( $to, $tz ) )->getTimestamp() ),
+				'label' => \Dealroot\Clock::date( $format, ( new \DateTimeImmutable( $from, $tz ) )->getTimestamp() ) . ' – ' . \Dealroot\Clock::date( $format, ( new \DateTimeImmutable( $to, $tz ) )->getTimestamp() ),
 			);
 		}
 
@@ -107,14 +107,14 @@ class Report_Page {
 
 		list( $start, $end ) = Reports::range( $period );
 
-		$first = '' !== $start ? wp_date( 'Y-m-d', strtotime( $start . ' UTC' ) ) : '';
-		$last  = wp_date( 'Y-m-d', ( '' !== $end ? strtotime( $end . ' UTC' ) : time() ) - ( '' !== $end ? 1 : 0 ) );
+		$first = '' !== $start ? \Dealroot\Clock::date( 'Y-m-d', strtotime( $start . ' UTC' ) ) : '';
+		$last  = \Dealroot\Clock::date( 'Y-m-d', ( '' !== $end ? strtotime( $end . ' UTC' ) : time() ) - ( '' !== $end ? 1 : 0 ) );
 
 		return array(
 			'key'   => $period,
 			'from'  => $first,
 			'to'    => $last,
-			'label' => '' !== $first ? $periods[ $period ] . ' (' . wp_date( $format, strtotime( $start . ' UTC' ) ) . ' – ' . wp_date( $format, strtotime( $last . ' 12:00:00 UTC' ) ) . ')' : $periods[ $period ],
+			'label' => '' !== $first ? $periods[ $period ] . ' (' . \Dealroot\Clock::date( $format, strtotime( $start . ' UTC' ) ) . ' – ' . \Dealroot\Clock::date( $format, strtotime( $last . ' 12:00:00 UTC' ) ) . ')' : $periods[ $period ],
 		);
 	}
 
@@ -158,7 +158,7 @@ class Report_Page {
 		<h1><?php esc_html_e( 'Your enquiries and sales', 'dealroot' ); ?></h1>
 		<p class="report__period"><?php echo esc_html( $period['label'] ); ?></p>
 		<?php /* translators: %s: date and time */ ?>
-		<p class="report__made"><?php echo esc_html( sprintf( __( 'Made on %s with Dealroot', 'dealroot' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) ) ); ?></p>
+		<p class="report__made"><?php echo esc_html( sprintf( __( 'Made on %s with Dealroot', 'dealroot' ), \Dealroot\Clock::date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) ) ); ?></p>
 	</header>
 
 		<?php
@@ -741,7 +741,7 @@ class Report_Page {
 				<?php foreach ( $deals as $deal ) : ?>
 					<tr>
 						<th scope="row"><span class="report__name"><?php echo esc_html( '' !== trim( (string) $deal->name ) ? $deal->name : $deal->email ); ?></span></th>
-						<td><?php echo esc_html( wp_date( get_option( 'date_format' ), strtotime( $deal->created_at . ' UTC' ) ) ); ?></td>
+						<td><?php echo esc_html( \Dealroot\Clock::date( get_option( 'date_format' ), strtotime( $deal->created_at . ' UTC' ) ) ); ?></td>
 						<td><?php echo esc_html( Attribution::channel_label( (string) $deal->channel ) . ( '' !== (string) $deal->campaign ? ' – ' . $deal->campaign : '' ) ); ?></td>
 						<td><?php echo esc_html( null !== $deal->value ? Format::money( (float) $deal->value, '' !== $deal->currency ? $deal->currency : Settings::get( 'currency' ) ) : '—' ); ?></td>
 					</tr>

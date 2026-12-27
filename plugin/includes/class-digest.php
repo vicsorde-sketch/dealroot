@@ -35,7 +35,7 @@ class Digest {
 			return;
 		}
 
-		$next = new \DateTimeImmutable( 'next monday 08:00', wp_timezone() );
+		$next = new \DateTimeImmutable( 'next monday 08:00', Clock::zone() );
 
 		wp_schedule_event( $next->getTimestamp(), 'weekly', self::HOOK );
 	}
@@ -69,6 +69,11 @@ class Digest {
 
 		if ( self::telegram() ) {
 			self::send_telegram();
+
+			// And the same week to listen to, read aloud.
+			if ( Voice_Report::wanted() ) {
+				Voice_Report::send();
+			}
 		}
 	}
 

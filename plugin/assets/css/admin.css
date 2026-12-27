@@ -180,15 +180,11 @@ body.dealroot-screen #screen-meta-links {
 
 .dealroot-appbar__screens {
 	display: flex;
+	flex: 1 1 auto;
 	gap: 2px;
+	min-width: 0;
 	margin: 0;
 	padding: 0;
-	overflow-x: auto;
-	scrollbar-width: none;
-}
-
-.dealroot-appbar__screens::-webkit-scrollbar {
-	display: none;
 }
 
 .dealroot-appbar__screens li {
@@ -231,6 +227,95 @@ body.dealroot-screen #screen-meta-links {
 .dealroot-app .dealroot-appbar a:focus-visible {
 	outline: 2px solid var(--dr-marker);
 	outline-offset: -4px;
+}
+
+/* Screens that do not fit in the bar, in a menu at its end. */
+.dealroot-appbar__more {
+	position: relative;
+	display: flex;
+	flex-shrink: 0;
+	margin: 0;
+}
+
+.dealroot-appbar__more[hidden] {
+	display: none;
+}
+
+.dealroot-appbar__more details {
+	display: flex;
+}
+
+.dealroot-appbar__more summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	height: 100%;
+	min-height: 56px;
+	padding: 0 12px;
+	color: rgba(255, 255, 255, 0.78);
+	font-size: 14px;
+	font-weight: 500;
+	white-space: nowrap;
+	list-style: none;
+	cursor: pointer;
+}
+
+.dealroot-appbar__more summary::-webkit-details-marker {
+	display: none;
+}
+
+.dealroot-appbar__more summary::after {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-right: 1.5px solid currentColor;
+	border-bottom: 1.5px solid currentColor;
+	transform: translateY(-2px) rotate(45deg);
+}
+
+.dealroot-appbar__more summary:hover,
+.dealroot-appbar__more details[open] summary {
+	background: rgba(255, 255, 255, 0.06);
+	color: #fff;
+}
+
+.dealroot-appbar__more summary:focus-visible {
+	outline: 2px solid var(--dr-marker);
+	outline-offset: -4px;
+}
+
+.dealroot-appbar__menu {
+	position: absolute;
+	top: 100%;
+	inset-inline-end: 0;
+	z-index: 50;
+	min-width: 220px;
+	margin: 0;
+	padding: 6px;
+	border-radius: 0 0 8px 8px;
+	background: #fff;
+	box-shadow: 0 10px 28px rgba(16, 32, 24, 0.18);
+}
+
+.dealroot-appbar__screens .dealroot-appbar__menu li {
+	display: block;
+	margin: 0;
+}
+
+.dealroot-app .dealroot-appbar__screens .dealroot-appbar__menu a {
+	padding: 9px 12px;
+	border-radius: 6px;
+	color: var(--dr-ink);
+}
+
+.dealroot-app .dealroot-appbar__screens .dealroot-appbar__menu a:hover {
+	background: rgba(16, 32, 24, 0.06);
+	color: var(--dr-ink);
+}
+
+.dealroot-appbar__menu .dealroot-appbar__live {
+	background: var(--dr-forest);
 }
 
 .dealroot-appbar__count {
@@ -4555,7 +4640,8 @@ body.dealroot-screen #screen-meta-links {
 	fill: currentColor;
 }
 
-.dealroot-live__device-icon .is-screen {
+.dealroot-live__device-icon .is-screen,
+.dealroot-live__device-icon .is-cut {
 	fill: var(--dr-mint);
 }
 
@@ -7645,19 +7731,6 @@ body.dealroot-screen #screen-meta-links {
 	margin: 0;
 }
 
-/* The offer to set the site's time zone to the one of the browser. */
-.dealroot-time-zone {
-	border-left: 4px solid var(--dr-marker, #d9a400);
-}
-
-.dealroot-time-zone__actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px 12px;
-	margin: 0;
-}
-
 /* The device of a lead in the list. */
 .dealroot-with-device .dealroot-device-icon {
 	margin-right: 4px;
@@ -8064,4 +8137,217 @@ body.dealroot-screen #screen-meta-links {
 
 .dealroot-telegram-connect__status.is-error {
 	color: #b32d2e;
+}
+
+/* What they searched for */
+.dealroot-searches__table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.dealroot-searches__table th,
+.dealroot-searches__table td {
+	padding: 7px 0 7px 12px;
+	border-top: 1px solid var(--dr-line);
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.dealroot-searches__table thead th {
+	border-top: 0;
+	color: var(--dr-sage);
+	font-weight: 500;
+}
+
+.dealroot-searches__table th:first-child {
+	padding-left: 0;
+	text-align: left;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	width: 100%;
+}
+
+.dealroot-searches__table tbody th {
+	font-weight: 600;
+}
+
+/* The past year, imported from the form plugins and the shop. */
+.dealroot-history {
+	display: flex;
+	gap: 24px;
+	align-items: center;
+	justify-content: space-between;
+	border-left: 4px solid var(--dr-marker);
+}
+
+.dealroot-history.is-done {
+	border-left-color: var(--dr-forest);
+}
+
+.dealroot-history__text {
+	flex: 1 1 auto;
+	max-width: 72ch;
+}
+
+.dealroot-app .dealroot-history h2 {
+	margin: 0 0 6px;
+	font-size: 17px;
+}
+
+.dealroot-history p {
+	margin: 0 0 6px;
+}
+
+.dealroot-history__actions {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	gap: 8px;
+	align-items: flex-end;
+}
+
+.dealroot-history__actions form {
+	margin: 0;
+}
+
+.dealroot-history__track {
+	display: block;
+	height: 8px;
+	margin-top: 8px;
+	overflow: hidden;
+	border-radius: 4px;
+	background: var(--dr-line-soft);
+}
+
+.dealroot-history__track span {
+	display: block;
+	width: var(--dr-share, 0%);
+	min-width: 4px;
+	height: 100%;
+	background: var(--dr-forest);
+	transition: width 0.4s ease;
+}
+
+@media (max-width: 782px) {
+	.dealroot-history {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.dealroot-history__actions {
+		align-items: flex-start;
+	}
+}
+
+/* Telegram with one click, through the Dealroot bot. */
+.dealroot-telegram-oneclick {
+	margin: 8px 0 12px;
+}
+
+.dealroot-telegram-oneclick p {
+	margin: 6px 0;
+}
+
+.dealroot-telegram-oneclick__status {
+	margin-left: 8px;
+}
+
+.dealroot-telegram-oneclick__status.is-ok,
+.dealroot-telegram-oneclick__ok {
+	color: var(--dr-forest);
+	font-weight: 600;
+}
+
+.dealroot-telegram-oneclick__status.is-error {
+	color: #b32d2e;
+}
+
+.dealroot-telegram-own > summary {
+	margin: 8px 0;
+	cursor: pointer;
+	color: var(--dr-sage);
+}
+
+/* You and similar businesses. */
+.dealroot-bench.is-invite {
+	border-left: 4px solid var(--dr-marker);
+}
+
+.dealroot-app .dealroot-bench h2 {
+	margin: 0 0 6px;
+	font-size: 17px;
+}
+
+.dealroot-bench p {
+	max-width: 72ch;
+	margin: 0 0 10px;
+}
+
+.dealroot-bench__form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: flex-end;
+	margin: 12px 0;
+}
+
+.dealroot-bench__form label {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-weight: 600;
+}
+
+.dealroot-bench__table {
+	width: 100%;
+	max-width: 760px;
+	margin: 8px 0 12px;
+	border-collapse: collapse;
+}
+
+.dealroot-bench__table th,
+.dealroot-bench__table td {
+	padding: 8px 12px 8px 0;
+	border-bottom: 1px solid var(--dr-line-soft);
+	text-align: left;
+	font-variant-numeric: tabular-nums;
+}
+
+.dealroot-bench__table thead th {
+	color: var(--dr-sage);
+	font-weight: 500;
+}
+
+.dealroot-bench__table tbody th {
+	font-weight: 500;
+}
+
+.dealroot-bench__verdict {
+	color: var(--dr-sage);
+}
+
+.dealroot-bench__table .is-good .dealroot-bench__verdict {
+	color: var(--dr-forest);
+	font-weight: 600;
+}
+
+.dealroot-bench__table .is-bad .dealroot-bench__verdict {
+	color: var(--dr-alert);
+	font-weight: 600;
+}
+
+.dealroot-bench__leave {
+	font-size: 12px;
+}
+
+.dealroot-app .dealroot-help {
+	margin: 32px 0 8px;
+	color: var(--dr-sage);
+	font-size: 13px;
+}
+
+.dealroot-help a {
+	color: var(--dr-forest);
+	font-weight: 600;
 }

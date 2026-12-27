@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Installer {
 
-	const DB_VERSION        = '24';
+	const DB_VERSION        = '27';
 	const DB_VERSION_OPTION = 'dealroot_db_version';
 	const CLEANUP_HOOK      = 'dealroot_daily_cleanup';
 
@@ -91,6 +91,7 @@ class Installer {
 		wp_clear_scheduled_hook( Digest::HOOK );
 		wp_clear_scheduled_hook( Morning::HOOK );
 		wp_clear_scheduled_hook( Inbox::HOOK );
+		wp_unschedule_hook( Sheets::PULL );
 		wp_clear_scheduled_hook( Geo::UPDATE_HOOK );
 		wp_clear_scheduled_hook( Geo_Maxmind::UPDATE_HOOK );
 		wp_clear_scheduled_hook( Postcodes::UPDATE_HOOK );
@@ -224,6 +225,9 @@ class Installer {
 			privacy_request varchar(10) NOT NULL DEFAULT '',
 			privacy_request_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			lost_reason varchar(12) NOT NULL DEFAULT '',
+			spam_reasons varchar(1000) NOT NULL DEFAULT '',
+			searched text,
+			search_term varchar(120) NOT NULL DEFAULT '',
 			ai_draft text,
 			ai_draft_at datetime DEFAULT NULL,
 			unread tinyint(1) NOT NULL DEFAULT 0,
@@ -345,6 +349,7 @@ class Installer {
 			source varchar(191) NOT NULL DEFAULT '',
 			device varchar(10) NOT NULL DEFAULT '',
 			browser varchar(40) NOT NULL DEFAULT '',
+			model varchar(40) NOT NULL DEFAULT '',
 			country char(2) NOT NULL DEFAULT '',
 			city varchar(100) NOT NULL DEFAULT '',
 			lat decimal(5,2) NOT NULL DEFAULT 0,

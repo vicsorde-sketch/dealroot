@@ -10,8 +10,10 @@ namespace Dealroot;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Writes every lead as a row into a Google Sheet, and updates the row when its status or value
- * changes. The owner signs in to Google once; Dealroot creates the sheet in their Drive.
+ * Keeps every lead as a row of a Google Sheet, both ways: a change in WordPress changes the row,
+ * a deleted lead loses its row, and what the team changes in the sheet comes back every few
+ * minutes: name, email, phone, status, value and currency, and a deleted row deletes the lead.
+ * The owner signs in to Google once; Dealroot creates the sheet in their Drive.
  *
  * The sign-in goes through Dealroot Cloud, which holds the OAuth client secret. The site keeps a
  * sealed refresh token that only works through the cloud, gets an access token for an hour from
@@ -22,8 +24,40 @@ class Sheets {
 
 	const OPTION = 'dealroot_sheets';
 	const HOOK   = 'dealroot_send_sheets';
+	const PULL   = 'dealroot_sheets_pull';
 	const ACCESS = 'dealroot_sheets_access';
+	const SEEN   = 'dealroot_sheets_seen';
 	const API    = 'https://sheets.googleapis.com/v4/spreadsheets';
+
+	/**
+	 * Columns the team can change in the sheet, by their index in the row.
+	 */
+	const EDITABLE = array(
+		2 => 'name',
+		3 => 'email',
+		4 => 'phone',
+		6 => 'status',
+		7 => 'value',
+		8 => 'currency',
+	);
+
+	/**
+	 * Seconds between two looks at the sheet.
+	 */
+	const PULL_EVERY = 5 * MINUTE_IN_SECONDS;
+
+	/**
+	 * Most leads deleted at once because their rows are gone. More missing rows look like a
+	 * cleared or replaced sheet rather than deleted leads, so nothing is deleted then.
+	 */
+	const DELETE_LIMIT = 10;
+
+	/**
+	 * True while changes from the sheet are written, so they are not sent back to it.
+	 *
+	 * @var bool
+	 */
+	private static $pulling = false;
 
 	/**
 	 * Rows per request when the existing leads are added.
@@ -40,11 +74,15 @@ class Sheets {
 	 */
 	public function register() {
 		add_action( 'dealroot_lead_created', array( $this, 'queue' ), 20 );
-		add_action( 'dealroot_lead_status_changed', array( $this, 'queue' ), 20 );
+		add_action( 'dealroot_lead_updated', array( $this, 'queue' ), 20 );
+		add_action( 'dealroot_leads_deleted', array( $this, 'remove' ), 20 );
 		add_action( self::HOOK, array( $this, 'deliver' ) );
+		add_action( self::PULL, array( __CLASS__, 'pull' ) );
+		add_action( 'init', array( __CLASS__, 'schedule_pull' ) );
+		add_filter( 'cron_schedules', array( __CLASS__, 'schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.ChangeDetected -- Five minutes, the sheet is read once then.
 		add_filter( 'allowed_redirect_hosts', array( $this, 'redirect_hosts' ) );
 
-		foreach ( array( 'connect', 'return', 'disconnect', 'fill', 'new_sheet' ) as $action ) {
+		foreach ( array( 'connect', 'return', 'disconnect', 'fill', 'new_sheet', 'deletes' ) as $action ) {
 			add_action( 'admin_post_dealroot_sheets_' . $action, array( $this, 'handle_' . $action ) );
 		}
 	}
@@ -52,7 +90,7 @@ class Sheets {
 	/**
 	 * Stored state.
 	 *
-	 * @return array{token: string, id: string, url: string, tab: string, title: string, error: string}
+	 * @return array{token: string, id: string, url: string, tab: string, title: string, error: string, gid: string, deletes: bool, pulled: int, checks: bool}
 	 */
 	public static function state() {
 		$state = get_option( self::OPTION, array() );
@@ -60,12 +98,16 @@ class Sheets {
 		return wp_parse_args(
 			is_array( $state ) ? $state : array(),
 			array(
-				'token' => '',
-				'id'    => '',
-				'url'   => '',
-				'tab'   => '',
-				'title' => '',
-				'error' => '',
+				'token'   => '',
+				'id'      => '',
+				'url'     => '',
+				'tab'     => '',
+				'title'   => '',
+				'error'   => '',
+				'gid'     => '',
+				'deletes' => true,
+				'pulled'  => 0,
+				'checks'  => false,
 			)
 		);
 	}
@@ -117,7 +159,7 @@ class Sheets {
 	 * @param int $lead_id Lead ID.
 	 */
 	public function queue( $lead_id ) {
-		if ( self::ready() && ! wp_next_scheduled( self::HOOK, array( (int) $lead_id ) ) ) {
+		if ( ! self::$pulling && self::ready() && ! wp_next_scheduled( self::HOOK, array( (int) $lead_id ) ) ) {
 			wp_schedule_single_event( time(), self::HOOK, array( (int) $lead_id ) );
 		}
 	}
@@ -131,6 +173,11 @@ class Sheets {
 		$lead = Leads::get( $lead_id );
 
 		if ( ! $lead || 'spam' === $lead->status ) {
+			// A lead marked as spam leaves the sheet; marked as not spam, it comes back.
+			if ( $lead && isset( self::seen()[ (int) $lead_id ] ) ) {
+				self::forget( array( (int) $lead_id ) );
+				self::delete_rows( array( (int) $lead_id ) );
+			}
 			return;
 		}
 
@@ -188,7 +235,7 @@ class Sheets {
 
 		return array(
 			(int) $lead->id,
-			wp_date( $format, (int) strtotime( $lead->created_at . ' UTC' ) ),
+			Clock::date( $format, (int) strtotime( $lead->created_at . ' UTC' ) ),
 			(string) $lead->name,
 			(string) $lead->email,
 			(string) $lead->phone,
@@ -196,7 +243,7 @@ class Sheets {
 			$statuses[ $lead->status ] ?? $lead->status,
 			null === $lead->value ? '' : (float) $lead->value,
 			(string) $lead->currency,
-			$lead->won_at ? wp_date( $format, (int) strtotime( $lead->won_at . ' UTC' ) ) : '',
+			$lead->won_at ? Clock::date( $format, (int) strtotime( $lead->won_at . ' UTC' ) ) : '',
 			Attribution::channel_label( $lead->channel ),
 			(string) $lead->source,
 			(string) $lead->medium,
@@ -221,16 +268,10 @@ class Sheets {
 
 		$state = self::state();
 		$tab   = "'" . str_replace( "'", "''", $state['tab'] ) . "'";
-		$ids   = self::google( 'GET', '/' . rawurlencode( $state['id'] ) . '/values/' . rawurlencode( $tab . '!A:A' ) );
+		$lines = self::lines();
 
-		if ( is_wp_error( $ids ) ) {
-			return $ids;
-		}
-
-		$lines = array();
-
-		foreach ( (array) ( $ids['values'] ?? array() ) as $index => $cell ) {
-			$lines[ (string) ( $cell[0] ?? '' ) ] = $index + 1;
+		if ( is_wp_error( $lines ) ) {
+			return $lines;
 		}
 
 		$update = array();
@@ -280,7 +321,473 @@ class Sheets {
 			self::save( array( 'error' => '' ) );
 		}
 
+		$seen = self::seen();
+
+		foreach ( $rows as $row ) {
+			$seen[ (int) $row[0] ] = self::signature( $row );
+		}
+
+		self::keep_seen( $seen );
+
 		return true;
+	}
+
+	/**
+	 * Removes the rows of deleted leads.
+	 *
+	 * @param int[] $ids Lead IDs.
+	 */
+	public function remove( $ids ) {
+		$ids = array_map( 'intval', (array) $ids );
+
+		if ( ! $ids || ! self::ready() ) {
+			return;
+		}
+
+		self::forget( $ids );
+
+		// The rows of leads deleted because their rows are gone are gone already.
+		if ( ! self::$pulling ) {
+			self::delete_rows( $ids );
+		}
+	}
+
+	/**
+	 * Drops the fingerprints of rows that are no longer in the sheet.
+	 *
+	 * @param int[] $ids Lead IDs.
+	 */
+	private static function forget( array $ids ) {
+		$seen = self::seen();
+
+		foreach ( $ids as $id ) {
+			unset( $seen[ (int) $id ] );
+		}
+
+		self::keep_seen( $seen );
+	}
+
+	/**
+	 * Deletes the rows of the given leads from the sheet.
+	 *
+	 * @param int[] $ids Lead IDs.
+	 * @return int Rows deleted.
+	 */
+	private static function delete_rows( array $ids ) {
+		if ( ! $ids || ! self::ready() ) {
+			return 0;
+		}
+
+		$state = self::state();
+		$gid   = self::gid();
+		$lines = self::lines();
+
+		if ( is_wp_error( $gid ) || is_wp_error( $lines ) ) {
+			return 0;
+		}
+
+		$requests = array();
+		$found    = array();
+
+		foreach ( $ids as $id ) {
+			if ( isset( $lines[ (string) $id ] ) && $lines[ (string) $id ] > 1 ) {
+				$found[] = $lines[ (string) $id ];
+			}
+		}
+
+		// From the bottom up, so the lines above keep their numbers.
+		rsort( $found );
+
+		foreach ( $found as $line ) {
+			$requests[] = array(
+				'deleteDimension' => array(
+					'range' => array(
+						'sheetId'    => (int) $gid,
+						'dimension'  => 'ROWS',
+						'startIndex' => $line - 1,
+						'endIndex'   => $line,
+					),
+				),
+			);
+		}
+
+		if ( ! $requests ) {
+			return 0;
+		}
+
+		$result = self::google( 'POST', '/' . rawurlencode( $state['id'] ) . ':batchUpdate', array( 'requests' => $requests ) );
+
+		return is_wp_error( $result ) ? 0 : count( $requests );
+	}
+
+	/**
+	 * Line of each lead in the sheet, by its ID.
+	 *
+	 * @return array<string, int>|\WP_Error
+	 */
+	private static function lines() {
+		$state = self::state();
+		$tab   = "'" . str_replace( "'", "''", $state['tab'] ) . "'";
+		$ids   = self::google( 'GET', '/' . rawurlencode( $state['id'] ) . '/values/' . rawurlencode( $tab . '!A:A' ) );
+
+		if ( is_wp_error( $ids ) ) {
+			return $ids;
+		}
+
+		$lines = array();
+
+		foreach ( (array) ( $ids['values'] ?? array() ) as $index => $cell ) {
+			$lines[ (string) ( $cell[0] ?? '' ) ] = $index + 1;
+		}
+
+		return $lines;
+	}
+
+	/**
+	 * Number of the tab of the leads, which Google needs to delete rows and to add checks.
+	 *
+	 * @return string|\WP_Error
+	 */
+	private static function gid() {
+		$state = self::state();
+
+		if ( '' !== $state['gid'] ) {
+			return $state['gid'];
+		}
+
+		$sheet = self::google( 'GET', '/' . rawurlencode( $state['id'] ) . '?fields=sheets.properties(sheetId,title)' );
+
+		if ( is_wp_error( $sheet ) ) {
+			return $sheet;
+		}
+
+		foreach ( (array) ( $sheet['sheets'] ?? array() ) as $tab ) {
+			if ( ( $tab['properties']['title'] ?? '' ) === $state['tab'] ) {
+				$gid = (string) (int) ( $tab['properties']['sheetId'] ?? 0 );
+				self::save( array( 'gid' => $gid ) );
+
+				return $gid;
+			}
+		}
+
+		return new \WP_Error( 'tab_missing', __( 'The tab of the leads is missing in the sheet.', 'dealroot' ) );
+	}
+
+	/**
+	 * Every five minutes for WordPress's scheduler.
+	 *
+	 * @param array $schedules Schedules.
+	 * @return array
+	 */
+	public static function schedules( $schedules ) {
+		$schedules['dealroot_five_minutes'] = array(
+			'interval' => self::PULL_EVERY,
+			'display'  => __( 'Every five minutes', 'dealroot' ),
+		);
+
+		return $schedules;
+	}
+
+	/**
+	 * Looks at the sheet every five minutes while one is connected.
+	 */
+	public static function schedule_pull() {
+		$next = wp_next_scheduled( self::PULL );
+
+		if ( self::ready() && ! $next ) {
+			wp_schedule_event( time() + MINUTE_IN_SECONDS, 'dealroot_five_minutes', self::PULL );
+		} elseif ( ! self::ready() && $next ) {
+			wp_unschedule_hook( self::PULL );
+		}
+	}
+
+	/**
+	 * Takes what the team changed in the sheet: the editable columns of a row that differ from
+	 * what Dealroot last wrote or read there, and leads whose rows were deleted.
+	 *
+	 * @return int|\WP_Error Leads changed or deleted.
+	 */
+	public static function pull() {
+		if ( ! self::ready() ) {
+			return 0;
+		}
+
+		$state  = self::state();
+		$tab    = "'" . str_replace( "'", "''", $state['tab'] ) . "'";
+		$values = self::google( 'GET', '/' . rawurlencode( $state['id'] ) . '/values/' . rawurlencode( $tab . '!A2:I' ) . '?valueRenderOption=UNFORMATTED_VALUE' );
+
+		if ( is_wp_error( $values ) ) {
+			return $values;
+		}
+
+		if ( ! $state['checks'] ) {
+			self::add_checks();
+		}
+
+		$rows     = (array) ( $values['values'] ?? array() );
+		$statuses = Leads::statuses( array_map( 'intval', array_column( $rows, 0 ) ) );
+		$seen     = self::seen();
+		$first    = ! $seen;
+		$present  = array();
+		$stale    = array();
+		$changed  = 0;
+
+		self::$pulling = true;
+
+		foreach ( $rows as $row ) {
+			$id = (int) ( $row[0] ?? 0 );
+
+			if ( $id <= 0 ) {
+				continue;
+			}
+
+			// Rows of leads deleted or marked as spam in WordPress, e.g. while Google could not be
+			// reached, are cleared from the sheet rather than read.
+			$present[ $id ] = true;
+
+			if ( $statuses && ( ! isset( $statuses[ $id ] ) || 'spam' === $statuses[ $id ] ) ) {
+				$stale[] = $id;
+				continue;
+			}
+
+			$signature      = self::signature( $row );
+
+			if ( ( $seen[ $id ] ?? '' ) === $signature ) {
+				continue;
+			}
+
+			// A row Dealroot has not seen before is taken as it is: only later changes count.
+			if ( isset( $seen[ $id ] ) && self::apply( $id, $row ) ) {
+				++$changed;
+			}
+
+			$seen[ $id ] = $signature;
+		}
+
+		$missing = $first ? array() : array_keys( array_diff_key( $seen, $present ) );
+
+		if ( $missing && count( $missing ) > self::DELETE_LIMIT ) {
+			self::save(
+				array(
+					/* translators: %s: number of rows */
+					'error' => sprintf( __( '%s rows are missing in the sheet at once. To be safe, Dealroot deleted none of their leads. Add the existing leads again below if the sheet was cleared.', 'dealroot' ), number_format_i18n( count( $missing ) ) ),
+				)
+			);
+		} elseif ( $missing ) {
+			foreach ( $missing as $id ) {
+				unset( $seen[ $id ] );
+			}
+
+			if ( $state['deletes'] ) {
+				$existing = array_filter( $missing, array( Leads::class, 'get' ) );
+				$changed += Leads::delete( $existing );
+			}
+		}
+
+		self::$pulling = false;
+
+		// A few at a time, the rest at the next look.
+		$stale = array_slice( $stale, 0, self::DELETE_LIMIT );
+
+		foreach ( $stale as $id ) {
+			unset( $seen[ $id ] );
+		}
+
+		self::keep_seen( $seen );
+
+		if ( $stale ) {
+			self::delete_rows( $stale );
+		}
+
+		self::save( array( 'pulled' => time() ) );
+
+		return $changed;
+	}
+
+	/**
+	 * Writes what changed in a row to its lead.
+	 *
+	 * @param int   $id  Lead ID.
+	 * @param array $row Row of the sheet.
+	 * @return bool Whether the lead changed.
+	 */
+	private static function apply( $id, array $row ) {
+		$lead = Leads::get( $id );
+
+		if ( ! $lead ) {
+			return false;
+		}
+
+		$changes = array();
+
+		foreach ( self::EDITABLE as $index => $key ) {
+			$cell = trim( (string) ( $row[ $index ] ?? '' ) );
+
+			switch ( $key ) {
+				case 'status':
+					$status = self::status_of( $cell );
+
+					if ( '' !== $status && $status !== $lead->status ) {
+						$changes['status'] = $status;
+					}
+					break;
+
+				case 'value':
+					$value = '' === $cell ? null : self::number( $cell );
+
+					if ( ( null === $value ) !== ( null === $lead->value ) || ( null !== $value && abs( $value - (float) $lead->value ) >= 0.005 ) ) {
+						$changes['value'] = $value;
+					}
+					break;
+
+				case 'currency':
+					if ( '' !== $cell && strtoupper( $cell ) !== (string) $lead->currency ) {
+						$changes['currency'] = strtoupper( $cell );
+					}
+					break;
+
+				default:
+					if ( $cell !== (string) $lead->{$key} ) {
+						$changes[ $key ] = $cell;
+					}
+			}
+		}
+
+		return $changes && Leads::update( $id, $changes );
+	}
+
+	/**
+	 * Status from the text of its cell: its name in the language of the site, or its key, which
+	 * is its English name.
+	 *
+	 * @param string $text Cell.
+	 * @return string Key, empty when unknown.
+	 */
+	private static function status_of( $text ) {
+		$text = mb_strtolower( trim( $text ) );
+
+		if ( in_array( $text, Leads::STATUSES, true ) ) {
+			return $text;
+		}
+
+		foreach ( Leads::status_labels() as $key => $label ) {
+			if ( mb_strtolower( $label ) === $text ) {
+				return $key;
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Number from a cell, which Google gives as a number or, when typed as text, e.g. "1.250,50".
+	 *
+	 * @param mixed $cell Cell.
+	 * @return float|null
+	 */
+	private static function number( $cell ) {
+		if ( is_numeric( $cell ) ) {
+			return round( (float) $cell, 2 );
+		}
+
+		$text = preg_replace( '/[^\d,.\-]/', '', (string) $cell );
+
+		// The last of comma and dot is the decimal mark.
+		if ( strrpos( $text, ',' ) > strrpos( $text, '.' ) ) {
+			$text = str_replace( array( '.', ',' ), array( '', '.' ), $text );
+		} else {
+			$text = str_replace( ',', '', $text );
+		}
+
+		return is_numeric( $text ) ? round( (float) $text, 2 ) : null;
+	}
+
+	/**
+	 * Fingerprint of the editable columns of a row, the same for what Dealroot writes and what
+	 * Google gives back.
+	 *
+	 * @param array $row Row.
+	 * @return string
+	 */
+	private static function signature( array $row ) {
+		$parts = array();
+
+		foreach ( self::EDITABLE as $index => $key ) {
+			$cell    = $row[ $index ] ?? '';
+			$parts[] = 'value' === $key ? ( '' === $cell || null === $cell ? '' : (string) self::number( $cell ) ) : trim( (string) $cell );
+		}
+
+		return substr( md5( implode( "\x1f", $parts ) ), 0, 12 );
+	}
+
+	/**
+	 * Fingerprints of the rows as Dealroot last wrote or read them, by lead ID.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function seen() {
+		$seen = get_option( self::SEEN, array() );
+
+		return is_array( $seen ) ? $seen : array();
+	}
+
+	/**
+	 * Keeps the fingerprints.
+	 *
+	 * @param array<int, string> $seen Fingerprints.
+	 */
+	private static function keep_seen( array $seen ) {
+		update_option( self::SEEN, $seen, false );
+	}
+
+	/**
+	 * Makes the status column a list to choose from, so a status typed by hand is always one
+	 * Dealroot knows.
+	 */
+	private static function add_checks() {
+		$state = self::state();
+		$gid   = self::gid();
+
+		if ( is_wp_error( $gid ) ) {
+			return;
+		}
+
+		$options = array();
+
+		foreach ( Leads::status_labels() as $label ) {
+			$options[] = array( 'userEnteredValue' => $label );
+		}
+
+		$result = self::google(
+			'POST',
+			'/' . rawurlencode( $state['id'] ) . ':batchUpdate',
+			array(
+				'requests' => array(
+					array(
+						'setDataValidation' => array(
+							'range' => array(
+								'sheetId'          => (int) $gid,
+								'startRowIndex'    => 1,
+								'startColumnIndex' => 6,
+								'endColumnIndex'   => 7,
+							),
+							'rule'  => array(
+								'condition'    => array(
+									'type'   => 'ONE_OF_LIST',
+									'values' => $options,
+								),
+								'strict'       => true,
+								'showCustomUi' => true,
+							),
+						),
+					),
+				),
+			)
+		);
+
+		if ( ! is_wp_error( $result ) ) {
+			self::save( array( 'checks' => true ) );
+		}
 	}
 
 	/**
@@ -336,11 +843,15 @@ class Sheets {
 			array(
 				'id'    => sanitize_text_field( (string) $sheet['spreadsheetId'] ),
 				'url'   => esc_url_raw( (string) ( $sheet['spreadsheetUrl'] ?? '' ) ),
-				'tab'   => $tab,
-				'title' => $title,
-				'error' => '',
+				'tab'    => $tab,
+				'title'  => $title,
+				'error'  => '',
+				'gid'    => '',
+				'checks' => false,
 			)
 		);
+
+		delete_option( self::SEEN );
 
 		return true;
 	}
@@ -541,8 +1052,21 @@ class Sheets {
 		}
 
 		delete_option( self::OPTION );
+		delete_option( self::SEEN );
 		delete_transient( self::ACCESS );
 		wp_unschedule_hook( self::HOOK );
+		wp_unschedule_hook( self::PULL );
+	}
+
+	/**
+	 * Turns on or off that a deleted row deletes its lead.
+	 */
+	public function handle_deletes() {
+		self::check( 'dealroot_sheets_deletes' );
+
+		self::save( array( 'deletes' => ! self::state()['deletes'] ) );
+
+		self::back( '' );
 	}
 
 	/**

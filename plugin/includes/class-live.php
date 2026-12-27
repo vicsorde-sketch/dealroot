@@ -134,8 +134,9 @@ class Live {
 	 * Notes a sign of an open page.
 	 *
 	 * @param string $key  Random key of the browser tab.
-	 * @param array  $sign Page, title, form, state ("", "filling" or "sent"), and the nudge the
-	 *                     visitor saw with nudge_state ("shown" or "clicked").
+	 * @param array  $sign Page, title, form, state ("", "filling" or "sent"), the nudge the
+	 *                     visitor saw with nudge_state ("shown" or "clicked"), and the model of
+	 *                     the device as the browser told it.
 	 * @return array{ok: bool, push: string, fast: bool} Push: a message to show the visitor,
 	 *               sent from the live screen; fast: someone watches the live screen.
 	 */
@@ -170,6 +171,13 @@ class Live {
 		if ( '' !== $nudged ) {
 			$row['nudge']       = mb_substr( sanitize_text_field( (string) ( $sign['nudge'] ?? '' ) ), 0, 100 );
 			$row['nudge_state'] = $nudged;
+		}
+
+		// The model the browser told the page comes with a later sign than the first one.
+		$hint = (string) ( $sign['model'] ?? '' );
+
+		if ( '' !== $hint ) {
+			$row['model'] = Devices::model_from_request( $hint );
 		}
 
 		$known = $wpdb->get_row( $wpdb->prepare( 'SELECT page, pages, city, push, state, form FROM %i WHERE id = %s', $table, $key ) );
@@ -236,6 +244,7 @@ class Live {
 					'source'  => $touch ? mb_substr( Sources::key( Sources::paid_key( Attribution::source( $touch ), Attribution::channel( $touch ) ) ), 0, 191 ) : '(direct)',
 					'device'  => $visitor['device'],
 					'browser' => $visitor['browser'],
+					'model'   => $row['model'] ?? Devices::model_from_request(),
 					'country' => $visitor['country'],
 					'city'    => $visitor['city'],
 					'lat'     => $visitor['lat'],

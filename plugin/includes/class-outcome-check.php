@@ -60,7 +60,7 @@ class Outcome_Check {
 	 */
 	public static function schedule() {
 		if ( ! wp_next_scheduled( self::HOOK ) ) {
-			$next = new \DateTimeImmutable( 'tomorrow 10:30', wp_timezone() );
+			$next = new \DateTimeImmutable( 'tomorrow 10:30', Clock::zone() );
 			wp_schedule_event( $next->getTimestamp(), 'daily', self::HOOK );
 		}
 	}
@@ -392,7 +392,7 @@ class Outcome_Check {
 	 */
 	private static function line( $lead ) {
 		$parts = array(
-			wp_date( get_option( 'date_format' ), strtotime( $lead->created_at . ' UTC' ) ),
+			Clock::date( get_option( 'date_format' ), strtotime( $lead->created_at . ' UTC' ) ),
 			'' !== (string) $lead->campaign ? (string) $lead->campaign : Attribution::channel_label( (string) $lead->channel ),
 		);
 

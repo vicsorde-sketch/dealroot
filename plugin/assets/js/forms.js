@@ -255,10 +255,34 @@
 		} );
 	}
 
+	// Forms of an account: log in, register, forgotten password, edit the account, a coupon. The
+	// same test as in the tracker, by markup, field names and the words on the button.
+	var ACCOUNT = '#registerform, #lostpasswordform, #resetpassform, .woocommerce-EditAccountForm, .edit-account, .woocommerce-address-fields, .checkout_coupon, .woocommerce-form-coupon, .um-login, .um-password, .um-register, .bbp-login-form, .elementor-login, .tml, .pmpro_form, .rcp_form, .mepr-signup-form, .mepr-login-form, form[name="loginform"], form[name="registerform"], form[name="lostpasswordform"], form[name="resetpassform"], form[action*="lostpassword"], form[action*="lost-password"], form[action*="resetpass"], form[action*="reset-password"], form[action*="/login"], form[action*="/register"], form[action*="/my-account"]';
+	var ACCOUNT_FIELDS = /^(user_login|log|pwd|pass[12]?|password\d?|user_pass(word)?|rp_key|new_?password|confirm_?password|password_?confirm(ation)?|current_?password|login|username|user_?name|coupon_code|account_\w+)$/i;
+	var ACCOUNT_WORDS = /(password|passwort|kennwort|mot de passe|contraseña|wachtwoord|hasło|пароль|\blog ?in\b|sign ?in|einloggen|connexion|iniciar sesión|accedi|inloggen|zaloguj|увійти|войти|reset|forgot|vergessen|oublié|olvidad|dimenticat|vergeten|zapomnia|забули|забыли)/i;
+
+	function isAccount( form ) {
+		if ( matches( form, ACCOUNT ) ) {
+			return true;
+		}
+
+		var named = Array.prototype.some.call( form.querySelectorAll( 'input[name]' ), function ( field ) {
+			return 'hidden' !== ( field.getAttribute( 'type' ) || '' ).toLowerCase() && ACCOUNT_FIELDS.test( field.getAttribute( 'name' ) );
+		} );
+
+		if ( named ) {
+			return true;
+		}
+
+		var button = form.querySelector( submitButtons( form ) );
+
+		return !! button && ! form.querySelector( 'textarea' ) && ACCOUNT_WORDS.test( button.value || button.textContent || '' );
+	}
+
 	function isTechnical( form ) {
 		var fields = fillable( form );
 
-		if ( matches( form, TECHNICAL ) || form.querySelector( 'input[type="password"]' ) || ! fields.length ) {
+		if ( matches( form, TECHNICAL ) || form.querySelector( 'input[type="password"]' ) || ! fields.length || isAccount( form ) ) {
 			return true;
 		}
 
@@ -497,6 +521,11 @@
 			var via = codedBy( form );
 			if ( via ) {
 				found.push( { kind: 'coded', via: via, selector: selectorFor( form, doc ), name: clean( markedName( form ) || formName( form, doc ), 80 ) } );
+				return;
+			}
+
+			// Log in, register or a forgotten password, also when a form plugin built it.
+			if ( isAccount( form ) || form.querySelector( 'input[type="password"]' ) ) {
 				return;
 			}
 

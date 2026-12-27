@@ -596,7 +596,7 @@ class Reports_Page {
 		$best = array();
 
 		for ( $day = 1; $day <= 7; $day++ ) {
-			$name  = wp_date( 'l', strtotime( 'monday this week +' . ( $day - 1 ) . ' days' ) );
+			$name  = \Dealroot\Clock::date( 'l', strtotime( 'monday this week +' . ( $day - 1 ) . ' days' ) );
 			$cells = $hours['cells'][ $day ];
 			$row   = array( $name, number_format_i18n( array_sum( $cells ) ) );
 

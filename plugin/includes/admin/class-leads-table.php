@@ -436,7 +436,7 @@ class Leads_Table extends \WP_List_Table {
 		return sprintf(
 			'<time datetime="%s" title="%s">%s</time>',
 			esc_attr( gmdate( 'c', $timestamp ) ),
-			esc_attr( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $timestamp ) ),
+			esc_attr( \Dealroot\Clock::date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $timestamp ) ),
 			/* translators: %s: human-readable time difference. */
 			esc_html( sprintf( __( '%s ago', 'dealroot' ), human_time_diff( $timestamp ) ) )
 		) . ( $where ? '<span class="dealroot-sub dealroot-with-device">' . Devices::icon( $device, 14 ) . esc_html( implode( ', ', $where ) ) . '</span>' : '' );

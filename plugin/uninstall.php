@@ -54,10 +54,24 @@ delete_option( 'dealroot_inbox' );
 delete_option( 'dealroot_visits_generation' );
 delete_option( 'dealroot_ai_ideas' );
 delete_option( 'dealroot_sheets' );
+delete_option( 'dealroot_sheets_seen' );
+delete_option( 'dealroot_sources_filled' );
+delete_option( 'dealroot_search' );
+delete_option( 'dealroot_search_terms_filled' );
+delete_option( 'dealroot_bench' );
+delete_option( 'dealroot_bench_result' );
+delete_option( 'dealroot_voice_off' );
+wp_clear_scheduled_hook( 'dealroot_bench_weekly' );
+delete_transient( 'dealroot_search_access' );
 delete_option( 'dealroot_shop_orders_since' );
 delete_post_meta_by_key( '_dealroot_order' );
 delete_transient( 'dealroot_sheets_access' );
 wp_unschedule_hook( 'dealroot_send_sheets' );
+wp_unschedule_hook( 'dealroot_sheets_pull' );
+wp_unschedule_hook( 'dealroot_fill_source' );
+wp_unschedule_hook( 'dealroot_fill_sources' );
+wp_unschedule_hook( 'dealroot_search_lookup' );
+wp_unschedule_hook( 'dealroot_fill_search_terms' );
 
 // Telegram stops calling the site.
 $dealroot_bot = get_option( 'dealroot_telegram_bot' );

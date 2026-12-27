@@ -37,7 +37,7 @@ class Onboarding {
 
 		$integrations = Health::active_integrations();
 		$test_url     = self::test_url();
-		$telegram     = Settings::get( 'telegram_enabled' ) && Settings::get( 'telegram_token' );
+		$telegram     = \Dealroot\Notifier::telegram_ready();
 		$webhook      = '' !== Settings::get( 'webhook_url' );
 		$scanned      = null !== Form_Scan::last();
 		?>

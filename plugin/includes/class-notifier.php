@@ -10,7 +10,8 @@ namespace Dealroot;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Sends a Telegram message for every new lead.
+ * Tells about every new lead: in Telegram, WhatsApp and Signal, and by email to whoever looks
+ * after its source.
  */
 class Notifier {
 
@@ -32,7 +33,7 @@ class Notifier {
 	 * @param int $message_id Message ID.
 	 */
 	public function schedule_message( $lead_id, $message_id ) {
-		if ( self::telegram_ready() || Settings::get( 'notify_new' ) ) {
+		if ( self::any() ) {
 			wp_schedule_single_event( time(), 'dealroot_send_message_notice', array( (int) $lead_id, (int) $message_id ) );
 		}
 	}
@@ -75,9 +76,13 @@ class Notifier {
 			);
 		}
 
+		if ( Messengers::ready() ) {
+			Messengers::send( '✉️ <b>' . esc_html( $title ) . '</b>' . "\n\n" . esc_html( $text ) . "\n\n" . '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Open the lead', 'dealroot' ) . '</a>' );
+		}
+
 		if ( Settings::get( 'notify_new' ) ) {
 			Mail::owner(
-				Digest::recipients(),
+				Routing::recipients( $lead ),
 				/* translators: 1: name of the person, 2: site name */
 				sprintf( __( '%1$s wrote again – %2$s', 'dealroot' ), $name, wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
 				array(
@@ -101,7 +106,7 @@ class Notifier {
 	 * @param array $data    Stored values.
 	 */
 	public function schedule( $lead_id, $data = array() ) {
-		if ( ! ( self::telegram_ready() || Settings::get( 'notify_new' ) ) || 'manual' === ( $data['form_plugin'] ?? '' ) ) {
+		if ( ! self::any() || 'manual' === ( $data['form_plugin'] ?? '' ) ) {
 			return;
 		}
 
@@ -122,7 +127,7 @@ class Notifier {
 			return;
 		}
 
-		if ( ! ( self::telegram_ready() || Settings::get( 'notify_new' ) ) ) {
+		if ( ! self::any() ) {
 			return;
 		}
 
@@ -167,6 +172,11 @@ class Notifier {
 
 			Telegram_Bot::maybe_connect();
 			self::send_telegram( Settings::get( 'telegram_token' ), Settings::get( 'telegram_chat_id' ), self::message( $lead ), Telegram_Bot::lead_buttons( $lead ) );
+		}
+
+		if ( Messengers::ready() && ! get_transient( 'dealroot_messaged_' . (int) $lead->id ) ) {
+			set_transient( 'dealroot_messaged_' . (int) $lead->id, 1, DAY_IN_SECONDS );
+			Messengers::lead( $lead );
 		}
 
 		if ( Settings::get( 'notify_new' ) && ! in_array( (string) $lead->ai_kind, array( 'spam' ), true ) && ! get_transient( 'dealroot_mailed_' . (int) $lead->id ) ) {
@@ -223,7 +233,7 @@ class Notifier {
 		$subject = '' !== (string) ( $replies[0]['subject'] ?? '' ) ? Replies::fill( $replies[0]['subject'], $lead ) : __( 'Your enquiry', 'dealroot' );
 
 		return Mail::owner(
-			Digest::recipients(),
+			Routing::recipients( $lead ),
 			/* translators: 1: name of the person, 2: site name */
 			sprintf( __( 'New enquiry from %1$s – %2$s', 'dealroot' ), $name, wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
 			array(
@@ -245,6 +255,15 @@ class Notifier {
 	}
 
 	/**
+	 * Whether anyone is told about new leads at all.
+	 *
+	 * @return bool
+	 */
+	private static function any() {
+		return self::telegram_ready() || Messengers::ready() || Settings::get( 'notify_new' );
+	}
+
+	/**
 	 * Whether Telegram is configured.
 	 *
 	 * @return bool
@@ -252,7 +271,7 @@ class Notifier {
 	public static function telegram_ready() {
 		$settings = Settings::all();
 
-		return ! empty( $settings['telegram_enabled'] ) && '' !== $settings['telegram_token'] && '' !== $settings['telegram_chat_id'];
+		return ! empty( $settings['telegram_enabled'] ) && ( '' !== $settings['telegram_token'] || ! empty( $settings['telegram_relay'] ) ) && '' !== $settings['telegram_chat_id'];
 	}
 
 	/**
@@ -265,6 +284,23 @@ class Notifier {
 	 * @return true|\WP_Error
 	 */
 	public static function send_telegram( $token, $chat_id, $text, $buttons = null ) {
+		// Through the Dealroot bot, to the chat that pressed Start.
+		if ( '' === (string) $token && Telegram_Relay::linked() ) {
+			$fields = array(
+				'text'                     => $text,
+				'parse_mode'               => 'HTML',
+				'disable_web_page_preview' => true,
+			);
+
+			if ( is_array( $buttons ) ) {
+				$fields['reply_markup'] = $buttons;
+			}
+
+			$sent = Telegram_Relay::call( 'sendMessage', $fields );
+
+			return is_wp_error( $sent ) ? $sent : true;
+		}
+
 		if ( ! preg_match( '/^\d+:[A-Za-z0-9_-]+$/', (string) $token ) ) {
 			return new \WP_Error( 'dealroot_telegram', __( 'The bot token format is not valid.', 'dealroot' ) );
 		}

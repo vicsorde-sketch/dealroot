@@ -266,7 +266,7 @@ class Privacy_Requests {
 				'text'   => sprintf(
 					/* translators: %s: date */
 					__( 'Someone asked to delete their data or for a copy of it. Answer by %s at the latest.', 'dealroot' ),
-					wp_date( get_option( 'date_format' ), self::deadline( $open[0] ) )
+					Clock::date( get_option( 'date_format' ), self::deadline( $open[0] ) )
 				),
 				'url'    => Admin\Shell::url( Admin\Admin::PAGE, array( 'lead' => (int) $open[0]->id ) ),
 				'action' => __( 'Open', 'dealroot' ),
@@ -285,12 +285,12 @@ class Privacy_Requests {
 	public static function line( $lead ) {
 		if ( 'delete' === $lead->privacy_request ) {
 			/* translators: %s: date */
-			return sprintf( __( 'Asks to delete their personal data (GDPR). Answer by %s.', 'dealroot' ), wp_date( get_option( 'date_format' ), self::deadline( $lead ) ) );
+			return sprintf( __( 'Asks to delete their personal data (GDPR). Answer by %s.', 'dealroot' ), Clock::date( get_option( 'date_format' ), self::deadline( $lead ) ) );
 		}
 
 		if ( 'access' === $lead->privacy_request ) {
 			/* translators: %s: date */
-			return sprintf( __( 'Asks what personal data you keep about them (GDPR). Answer by %s.', 'dealroot' ), wp_date( get_option( 'date_format' ), self::deadline( $lead ) ) );
+			return sprintf( __( 'Asks what personal data you keep about them (GDPR). Answer by %s.', 'dealroot' ), Clock::date( get_option( 'date_format' ), self::deadline( $lead ) ) );
 		}
 
 		return '';

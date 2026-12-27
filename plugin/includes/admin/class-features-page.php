@@ -60,7 +60,7 @@ class Features_Page {
 		};
 		$ai       = Ai::enabled();
 		$no_ai    = __( 'Needs the AI assistant: switch it on first.', 'dealroot' );
-		$telegram = '' !== (string) Settings::get( 'telegram_token' ) && '' !== (string) Settings::get( 'telegram_chat_id' );
+		$telegram = ( '' !== (string) Settings::get( 'telegram_token' ) || \Dealroot\Telegram_Relay::linked() ) && '' !== (string) Settings::get( 'telegram_chat_id' );
 		$replies  = count( Replies::all() );
 
 		$features = array(
@@ -160,6 +160,15 @@ class Features_Page {
 				'text'   => __( 'A short hint below the message field when something your enquiries usually lack is missing.', 'dealroot' ),
 				'on'     => $ai && Settings::get( 'smart_form' ),
 				'toggle' => $settings( 'smart_form' ),
+				'needs'  => $ai ? '' : $no_ai,
+			),
+			array(
+				'id'     => 'voice_form',
+				'group'  => 'answers',
+				'title'  => __( 'Enquiries said instead of typed', 'dealroot' ),
+				'text'   => __( 'A microphone button on your forms: visitors say what they need, and the fields fill themselves in.', 'dealroot' ),
+				'on'     => $ai && Settings::get( 'voice_form' ),
+				'toggle' => $settings( 'voice_form' ),
 				'needs'  => $ai ? '' : $no_ai,
 			),
 			array(

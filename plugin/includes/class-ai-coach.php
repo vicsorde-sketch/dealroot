@@ -76,11 +76,14 @@ class Ai_Coach {
 	 * The advice in a language, when it is recent. An older one, or one in another language,
 	 * is written again in the background.
 	 *
-	 * @param string $lang    Language code, e.g. the one of the screen; '' for the language of the team.
-	 * @param int    $max_age Oldest advice to return, in seconds; 0 for the usual age.
+	 * @param string     $lang    Language code, e.g. the one of the screen; '' for the language of the team.
+	 * @param int        $max_age Oldest advice to return, in seconds; 0 for the usual age.
+	 * @param array|null $week    The facts of the week as Insights::week() gives them, when the
+	 *                            caller has them: advice written before a lead was won or added
+	 *                            would contradict them, so it is not shown but written again.
 	 * @return array{advice: string, focus: string, time: int}|null
 	 */
-	public static function current( $lang = '', $max_age = 0 ) {
+	public static function current( $lang = '', $max_age = 0, $week = null ) {
 		if ( ! Ai::enabled() ) {
 			return null;
 		}
@@ -89,14 +92,20 @@ class Ai_Coach {
 		$all    = get_option( self::OPTION, array() );
 		$stored = is_array( $all ) && isset( $all['by_lang'][ $lang ] ) && is_array( $all['by_lang'][ $lang ] ) ? $all['by_lang'][ $lang ] : array();
 		$fresh  = (int) ( $stored['time'] ?? 0 ) > time() - self::KEEP_DAYS * DAY_IN_SECONDS;
+		$stale  = is_array( $week ) && isset( $stored['advice'] ) && self::fingerprint( $week ) !== (string) ( $stored['facts'] ?? '' );
 
-		if ( ! $fresh && ! wp_next_scheduled( self::HOOK, array( $lang ) ) ) {
+		// New numbers are written about at most once an hour, so that a busy day costs few requests.
+		if ( $stale && (int) ( $stored['time'] ?? 0 ) > time() - HOUR_IN_SECONDS ) {
+			$stale = false;
+		}
+
+		if ( ( ! $fresh || $stale ) && ! wp_next_scheduled( self::HOOK, array( $lang ) ) ) {
 			wp_schedule_single_event( time(), self::HOOK, array( $lang ) );
 		}
 
 		$oldest = time() - ( $max_age > 0 ? (int) $max_age : 2 * self::KEEP_DAYS * DAY_IN_SECONDS );
 
-		if ( '' === (string) ( $stored['advice'] ?? '' ) || (int) ( $stored['time'] ?? 0 ) < $oldest ) {
+		if ( $stale || '' === (string) ( $stored['advice'] ?? '' ) || (int) ( $stored['time'] ?? 0 ) < $oldest ) {
 			return null;
 		}
 
@@ -146,11 +155,33 @@ class Ai_Coach {
 			'advice' => sanitize_textarea_field( (string) ( $result['advice'] ?? '' ) ),
 			'focus'  => sanitize_text_field( (string) ( $result['focus'] ?? '' ) ),
 			'time'   => time(),
+			'facts'  => self::fingerprint( Insights::week( false ) ),
 		);
 
 		update_option( self::OPTION, $all, false );
 
 		return true;
+	}
+
+	/**
+	 * The numbers of the leads and customers of the week, whatever the language they are
+	 * written in: when they change, the advice is out of date.
+	 *
+	 * @param array $week Items of Insights::week().
+	 * @return string
+	 */
+	private static function fingerprint( array $week ) {
+		$numbers = array();
+
+		foreach ( $week as $item ) {
+			if ( in_array( $item['key'] ?? '', array( 'leads', 'won' ), true ) ) {
+				$numbers[] = $item['key'] . ':' . preg_replace( '/\D+/', '', (string) $item['text'] );
+			}
+		}
+
+		sort( $numbers );
+
+		return md5( implode( '|', $numbers ) );
 	}
 
 	/**

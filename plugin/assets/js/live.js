@@ -151,6 +151,11 @@
 		desktop: '<svg viewBox="0 0 40 32" aria-hidden="true"><rect x="7" y="4" width="26" height="18" rx="2"/><rect x="10" y="7" width="20" height="12" rx="1" class="is-screen"/><path d="M3 25h34l-2.5 3h-29z"/></svg>',
 		tablet: '<svg viewBox="0 0 40 32" aria-hidden="true"><rect x="9" y="2" width="22" height="28" rx="3"/><rect x="11.5" y="5" width="17" height="21" rx="1" class="is-screen"/><circle cx="20" cy="28" r="1"/></svg>',
 		mobile: '<svg viewBox="0 0 40 32" aria-hidden="true"><rect x="13" y="1" width="14" height="30" rx="3"/><rect x="15" y="5" width="10" height="21" rx="1" class="is-screen"/><circle cx="20" cy="28.5" r="1"/></svg>',
+		iphone: '<svg viewBox="0 0 40 32" aria-hidden="true"><rect x="13" y="1" width="14" height="30" rx="3.6"/><rect x="14.2" y="2.2" width="11.6" height="27.6" rx="2.6" class="is-screen"/><rect x="18" y="3.6" width="4" height="1.5" rx="0.75"/></svg>',
+		android: '<svg viewBox="0 0 40 32" aria-hidden="true"><rect x="13" y="1" width="14" height="30" rx="2.2"/><rect x="14" y="2" width="12" height="28" rx="1.4" class="is-screen"/><circle cx="20" cy="4" r="0.8"/></svg>',
+		ipad: '<svg viewBox="0 0 40 32" aria-hidden="true"><rect x="9" y="2" width="22" height="28" rx="2.6"/><rect x="10.6" y="3.6" width="18.8" height="24.8" rx="1.4" class="is-screen"/></svg>',
+		mac: '<svg viewBox="0 0 40 32" aria-hidden="true"><rect x="6" y="3" width="28" height="19.4" rx="1.6"/><rect x="7.2" y="4.2" width="25.6" height="17" rx="0.6" class="is-screen"/><rect x="18" y="4.2" width="4" height="1.3" rx="0.5"/><path d="M2 23.2h36v0.6a2.4 2.4 0 0 1-2.4 2.4H4.4A2.4 2.4 0 0 1 2 23.8z"/><rect x="17" y="23.2" width="6" height="0.9" rx="0.45" class="is-cut"/></svg>',
+		laptop: '<svg viewBox="0 0 40 32" aria-hidden="true"><rect x="6" y="3" width="28" height="19.4" rx="1.2"/><rect x="7.8" y="4.8" width="24.4" height="15.4" rx="0.4" class="is-screen"/><path d="M1.5 23.2h37l-2 3.2H3.5z"/></svg>',
 		search: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>',
 		social: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="8" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="12" cy="12" r="2"/><path d="m5.8 7 4.4-2M5.8 9l4.4 2"/></svg>',
 		ad: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5v3h2.5L10 13V3L4.5 6.5z"/><path d="M12.5 6a3 3 0 0 1 0 4"/></svg>',
@@ -279,7 +284,7 @@
 		visitors.forEach( function ( visitor ) {
 			var path = follow( visitor );
 			var now = status( visitor, path );
-			var sign = JSON.stringify( [ now.key, visitor.staff, visitor.c, visitor.where, visitor.title, visitor.section, visitor.page, visitor.form, visitor.way, visitor.paid, visitor.pages, visitor.kind, visitor.browser, visitor.device, visitor.nudged, visitor.nudge, visitor.recording || '', path.at, path.trail ] );
+			var sign = JSON.stringify( [ now.key, visitor.staff, visitor.c, visitor.where, visitor.title, visitor.section, visitor.page, visitor.form, visitor.way, visitor.paid, visitor.pages, visitor.kind, visitor.browser, visitor.device, visitor.look, visitor.nudged, visitor.nudge, visitor.recording || '', path.at, path.trail ] );
 
 			ids[ visitor.id ] = true;
 
@@ -296,7 +301,7 @@
 			item.setAttribute( 'data-id', visitor.id );
 			item.setAttribute( 'data-sign', sign );
 
-			device.appendChild( icon( visitor.device, 'dealroot-live__device-icon' ) );
+			device.appendChild( icon( visitor.look || visitor.device, 'dealroot-live__device-icon' ) );
 			device.appendChild( el( 'span', 'dealroot-live__device-name', visitor.kind || '' ) );
 			device.title = [ visitor.kind, visitor.browser ].filter( Boolean ).join( ', ' );
 			item.appendChild( device );

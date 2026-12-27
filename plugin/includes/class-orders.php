@@ -491,7 +491,7 @@ class Orders {
 
 		if ( $items && self::is_checkout( (string) $lead->form_name ) ) {
 			$lead->fields = $row['fields'];
-			$row          = array_merge( $row, array_intersect_key( AI::order_reading( $lead ), array_flip( array( 'ai_summary', 'ai_topics' ) ) ) );
+			$row          = array_merge( $row, array_intersect_key( Ai::order_reading( $lead ), array_flip( array( 'ai_summary', 'ai_topics' ) ) ) );
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

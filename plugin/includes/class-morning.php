@@ -43,7 +43,7 @@ class Morning {
 			return;
 		}
 
-		$next = new \DateTimeImmutable( 'today 08:00', wp_timezone() );
+		$next = new \DateTimeImmutable( 'today 08:00', Clock::zone() );
 
 		if ( $next->getTimestamp() <= time() ) {
 			$next = $next->modify( '+1 day' );

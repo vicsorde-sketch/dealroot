@@ -173,7 +173,7 @@ class Charts {
 	 * @return string
 	 */
 	public static function clock( $hour ) {
-		return wp_date( (string) get_option( 'time_format' ), ( (int) $hour % 24 ) * HOUR_IN_SECONDS, new \DateTimeZone( 'UTC' ) );
+		return \Dealroot\Clock::date( (string) get_option( 'time_format' ), ( (int) $hour % 24 ) * HOUR_IN_SECONDS, new \DateTimeZone( 'UTC' ) );
 	}
 
 	/**
@@ -610,7 +610,7 @@ class Charts {
 
 		// Monday to Sunday in the language of the site.
 		for ( $day = 1; $day <= 7; $day++ ) {
-			$days[ $day ] = wp_date( 'D', strtotime( 'monday this week +' . ( $day - 1 ) . ' days' ) );
+			$days[ $day ] = \Dealroot\Clock::date( 'D', strtotime( 'monday this week +' . ( $day - 1 ) . ' days' ) );
 		}
 
 		ob_start();

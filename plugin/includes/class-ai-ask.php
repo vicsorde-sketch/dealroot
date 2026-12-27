@@ -138,31 +138,31 @@ class Ai_Ask {
 	 * @return array<string, array> Question => query.
 	 */
 	public static function examples() {
-		$today = wp_date( 'Y-m-d' );
+		$today = Clock::date( 'Y-m-d' );
 
 		return array(
 			__( 'Which channel brought the most customers this year?', 'dealroot' ) => array(
 				'metric' => 'customers',
 				'group'  => 'channel',
-				'from'   => wp_date( 'Y' ) . '-01-01',
+				'from'   => Clock::date( 'Y' ) . '-01-01',
 				'to'     => $today,
 			),
 			__( 'How many enquiries did we get last month, per week?', 'dealroot' ) => array(
 				'metric' => 'leads',
 				'group'  => 'week',
-				'from'   => wp_date( 'Y-m-01', strtotime( 'first day of last month' ) ),
-				'to'     => wp_date( 'Y-m-t', strtotime( 'first day of last month' ) ),
+				'from'   => Clock::date( 'Y-m-01', strtotime( 'first day of last month' ) ),
+				'to'     => Clock::date( 'Y-m-t', strtotime( 'first day of last month' ) ),
 			),
 			__( 'How fast did we answer in the last 30 days?', 'dealroot' ) => array(
 				'metric' => 'response_hours',
 				'group'  => 'none',
-				'from'   => wp_date( 'Y-m-d', time() - 29 * DAY_IN_SECONDS ),
+				'from'   => Clock::date( 'Y-m-d', time() - 29 * DAY_IN_SECONDS ),
 				'to'     => $today,
 			),
 			__( 'Which devices did visitors use this month?', 'dealroot' ) => array(
 				'metric' => 'visits',
 				'group'  => 'device',
-				'from'   => wp_date( 'Y-m-01' ),
+				'from'   => Clock::date( 'Y-m-01' ),
 				'to'     => $today,
 			),
 		);
@@ -189,7 +189,7 @@ class Ai_Ask {
 		$previous = self::previous();
 
 		// The same question on the same day means the same query; only the numbers are counted again.
-		$key   = 'dealroot_ask_' . md5( mb_strtolower( $question ) . '|' . Ai::user_language() . '|' . wp_date( 'Y-m-d' ) . '|' . $previous );
+		$key   = 'dealroot_ask_' . md5( mb_strtolower( $question ) . '|' . Ai::user_language() . '|' . Clock::date( 'Y-m-d' ) . '|' . $previous );
 		$query = get_transient( $key );
 
 		if ( ! is_array( $query ) ) {
@@ -199,7 +199,7 @@ class Ai_Ask {
 				'query',
 				array(
 					'question' => $question,
-					'today'    => wp_date( 'Y-m-d' ),
+					'today'    => Clock::date( 'Y-m-d' ),
 					'lang'     => Ai::user_language(),
 					'channels' => array_keys( Attribution::channel_labels() ),
 					'topics'   => array_slice( Ai::known_topics(), 0, 40 ),
@@ -331,7 +331,7 @@ class Ai_Ask {
 			return null;
 		}
 
-		$zone = wp_timezone();
+		$zone = Clock::zone();
 		$from = self::day( (string) ( $query['from'] ?? '' ), $zone );
 		$to   = self::day( (string) ( $query['to'] ?? '' ), $zone );
 		$to   = $to ? $to : new \DateTimeImmutable( 'today', $zone );
@@ -342,7 +342,7 @@ class Ai_Ask {
 		}
 
 		$format = get_option( 'date_format' );
-		$period = wp_date( $format, $from->getTimestamp() ) . ' – ' . wp_date( $format, $to->getTimestamp() );
+		$period = Clock::date( $format, $from->getTimestamp() ) . ' – ' . Clock::date( $format, $to->getTimestamp() );
 
 		return array(
 			'title'   => __( 'Your report', 'dealroot' ),
@@ -369,11 +369,11 @@ class Ai_Ask {
 		global $wpdb;
 
 		$table = Installer::table();
-		$month = gmdate( 'Y-m-d H:i:s', (int) strtotime( wp_date( 'Y-m-01 00:00:00' ) . ' ' . wp_timezone_string() ) );
-		$last  = gmdate( 'Y-m-d H:i:s', (int) strtotime( wp_date( 'Y-m-01 00:00:00', strtotime( 'first day of last month' ) ) . ' ' . wp_timezone_string() ) );
+		$month = gmdate( 'Y-m-d H:i:s', (int) strtotime( Clock::date( 'Y-m-01 00:00:00' ) . ' ' . Clock::zone_name() ) );
+		$last  = gmdate( 'Y-m-d H:i:s', (int) strtotime( Clock::date( 'Y-m-01 00:00:00', strtotime( 'first day of last month' ) ) . ' ' . Clock::zone_name() ) );
 		$since = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
 
-		$midnight = gmdate( 'Y-m-d H:i:s', ( new \DateTimeImmutable( 'today', wp_timezone() ) )->getTimestamp() );
+		$midnight = gmdate( 'Y-m-d H:i:s', ( new \DateTimeImmutable( 'today', Clock::zone() ) )->getTimestamp() );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$this_month = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status <> 'spam' AND created_at >= %s", $table, $month ) );
@@ -388,7 +388,7 @@ class Ai_Ask {
 		$facts = array(
 			'Name of the site: ' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
 			'Address of the site: ' . home_url( '/' ),
-			'Today: ' . wp_date( 'l, Y-m-d' ),
+			'Today: ' . Clock::date( 'l, Y-m-d' ),
 			'Enquiries this month so far: ' . $this_month . '; last month: ' . $last_month . '; all time: ' . $total,
 			'Won this month: ' . (int) ( $won->deals ?? 0 ) . ' deals worth ' . Admin\Format::money( (float) ( $won->revenue ?? 0 ), (string) Settings::get( 'currency' ) ),
 			'Today so far: ' . (int) ( $today->leads ?? 0 ) . ' enquiries, ' . (int) ( $today->deals ?? 0 ) . ' deals won worth ' . Admin\Format::money( (float) ( $today->revenue ?? 0 ), (string) Settings::get( 'currency' ) ),
@@ -538,7 +538,7 @@ class Ai_Ask {
 	public static function run( array $query ) {
 		$metric = array_key_exists( $query['metric'] ?? '', self::metrics() ) ? $query['metric'] : 'leads';
 		$group  = array_key_exists( $query['group'] ?? '', self::groups() ) || 'none' === ( $query['group'] ?? '' ) ? $query['group'] : 'none';
-		$zone   = wp_timezone();
+		$zone   = Clock::zone();
 		$from   = self::day( (string) ( $query['from'] ?? '' ), $zone );
 		$to     = self::day( (string) ( $query['to'] ?? '' ), $zone );
 

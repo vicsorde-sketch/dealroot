@@ -70,6 +70,16 @@ final class Plugin {
 		( new Outcome_Check() )->register();
 		( new Away() )->register();
 		( new Live() )->register();
+		( new Source_Fallback() )->register();
+		( new History_Import() )->register();
+		( new Account_Forms() )->register();
+		( new Telegram_Relay() )->register();
+		( new Voice_Report() )->register();
+		( new Benchmarks() )->register();
+		( new Voice_Form() )->register();
+		( new Spam_Filter() )->register();
+		( new Search_Console() )->register();
+		( new Clock() )->register();
 		( new Lead_Signals() )->register();
 		( new Form_Hints() )->register();
 		( new Lost_Reasons() )->register();

@@ -8797,3 +8797,868 @@ msgstr ""
 "Dealroot Pro одразу передає кваліфіковані ліди й виграні угоди в Google Ads,"
 " Microsoft Advertising і Meta, разом із ключовими словами та витратами "
 "кожної кампанії."
+
+#: includes/admin/class-shell.php:211
+msgid "More"
+msgstr "Ще"
+
+#: includes/class-devices.php
+msgid "Android phone"
+msgstr "Android-смартфон"
+
+#: includes/class-devices.php
+msgid "Android tablet"
+msgstr "Android-планшет"
+
+#: includes/admin/class-overview-page.php
+msgid ""
+"What the customers who came through an ad bought for, divided by what the "
+"ads cost"
+msgstr ""
+"На яку суму купили клієнти, що прийшли з реклами, поділено на витрати на "
+"рекламу"
+
+#: includes/admin/class-overview-page.php
+#, php-format
+msgid "Ads cost %1$s and brought %2$s"
+msgstr "Реклама коштувала %1$s і принесла %2$s"
+
+#: includes/class-sheets.php
+msgid "The tab of the leads is missing in the sheet."
+msgstr "У таблиці немає вкладки з лідами."
+
+#: includes/class-sheets.php
+msgid "Every five minutes"
+msgstr "Кожні п’ять хвилин"
+
+#: includes/class-sheets.php
+#, php-format
+msgid ""
+"%s rows are missing in the sheet at once. To be safe, Dealroot deleted none "
+"of their leads. Add the existing leads again below if the sheet was cleared."
+msgstr ""
+"У таблиці одразу бракує %s рядків. Для безпеки Dealroot не видалив жодного з"
+" їхніх лідів. Якщо таблицю очистили, додайте наявні ліди знову нижче."
+
+#: includes/class-sheets.php
+msgid ""
+"Every lead becomes a row in a Google Sheet, with where it came from. It "
+"works both ways: what you change or delete here changes the sheet, and what "
+"your team changes in the sheet, such as name, email, phone, status or value,"
+" comes back within five minutes."
+msgstr ""
+"Кожен лід стає рядком у Google Таблиці разом із джерелом. Це працює в обидва"
+" боки: що ви змінюєте чи видаляєте тут, змінюється в таблиці, а що ваша "
+"команда змінює в таблиці — ім’я, email, телефон, статус чи суму, — "
+"повертається сюди протягом п’яти хвилин."
+
+#: includes/class-sheets.php
+msgid "Deleting a row in the sheet deletes its lead here."
+msgstr "Видалення рядка в таблиці видаляє його лід тут."
+
+#: includes/class-sheets.php
+msgid "Deleting a row in the sheet leaves its lead here."
+msgstr "Видалення рядка в таблиці залишає його лід тут."
+
+#: includes/class-sheets.php
+msgid "Keep the leads"
+msgstr "Залишати ліди"
+
+#: includes/class-sheets.php
+msgid "Delete them too"
+msgstr "Видаляти й тут"
+
+#: includes/class-sheets.php
+#, php-format
+msgid "Changes in the sheet were last taken %s ago."
+msgstr "Зміни з таблиці востаннє взято %s тому."
+
+#: includes/admin/class-lead-view.php
+msgid ""
+"The visitor may have declined cookies, paid in another browser, or the order"
+" came from the shop itself. Counted as direct, as analytics tools count "
+"visits of unknown origin."
+msgstr ""
+"Можливо, відвідувач відмовився від cookies, оплатив в іншому браузері, або "
+"замовлення надійшло від самого магазину. Зараховано як прямий захід, як "
+"аналітика рахує візити невідомого походження."
+
+#: includes/admin/class-lead-view.php
+msgid ""
+"As WooCommerce recorded it with the order: Dealroot saw no visit, e.g. "
+"because cookies were declined."
+msgstr ""
+"Так, як WooCommerce записав це із замовленням: Dealroot не бачив візиту, "
+"наприклад через відмову від cookies."
+
+#: includes/class-spam-filter.php
+msgid "WhatsApp and Signal"
+msgstr "WhatsApp і Signal"
+
+#: includes/class-spam-filter.php
+msgid "By source"
+msgstr "За джерелом"
+
+#: includes/class-spam-filter.php
+msgid "The test message is on its way. It can take a minute to arrive."
+msgstr "Тестове повідомлення вже в дорозі. Воно може йти до хвилини."
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "The test message was not sent: %s"
+msgstr "Тестове повідомлення не надіслано: %s"
+
+#: includes/class-spam-filter.php
+msgid ""
+"Create a bot with @BotFather and paste its token here. Dealroot then shows a"
+" link to the bot: press Start there, and the chat is found and saved by "
+"itself. For a group, add the bot to it and enter the chat ID."
+msgstr ""
+"Створіть бота через @BotFather і вставте сюди його токен. Dealroot покаже "
+"посилання на бота: натисніть там «Старт», і чат знайдеться й збережеться "
+"сам. Для групи додайте до неї бота й введіть ID чату."
+
+#: includes/class-spam-filter.php
+msgid ""
+"Each new lead comes to your phone in WhatsApp or Signal too, with the same "
+"as in Telegram. It goes through CallMeBot, a free service that writes only "
+"to numbers whose owners allowed it."
+msgstr ""
+"Кожен новий лід приходить і вам на телефон у WhatsApp чи Signal, з тим "
+"самим, що й у Telegram. Це працює через CallMeBot — безкоштовний сервіс, що "
+"пише лише на номери, власники яких це дозволили."
+
+#: includes/class-spam-filter.php
+msgid "+49 151 2345678 123456"
+msgstr "+49 151 2345678 123456"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid ""
+"Get your key in two minutes as %s describes: you send one message from your "
+"phone and get the key back. Then write your number and the key in one line, "
+"a line for each person."
+msgstr ""
+"Отримайте ключ за дві хвилини, як описує %s: ви надсилаєте одне повідомлення"
+" з телефону й отримуєте ключ у відповідь. Потім запишіть номер і ключ в один"
+" рядок, по рядку на людину."
+
+#: includes/class-spam-filter.php
+msgid "Send a test message"
+msgstr "Надіслати тестове повідомлення"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "Dealroot on %s: new leads come here now."
+msgstr "Dealroot на %s: нові ліди тепер приходять сюди."
+
+#: includes/class-spam-filter.php
+msgid ""
+"Optional. A line per source: the source, a colon and the addresses its "
+"enquiries go to instead, e.g. google ads, meta ads, organic search, a "
+"campaign or a form. Other enquiries go to the addresses above."
+msgstr ""
+"Необов’язково. Рядок на джерело: джерело, двокрапка й адреси, куди натомість"
+" ідуть його звернення, напр. google ads, meta ads, кампанія чи форма. Інші "
+"звернення йдуть на адреси вище."
+
+#: includes/class-spam-filter.php
+msgid ""
+"Without a captcha: each enquiry is checked for signs of spam, such as sales "
+"pitches, link lists, disposable addresses or a name of random letters. Spam "
+"goes to its own list without a notification and stays out of your reports. "
+"Take a lead out of Spam, and its sender gets through from then on."
+msgstr ""
+"Без капчі: кожне звернення перевіряється на ознаки спаму — комерційні "
+"пропозиції, списки посилань, одноразові адреси чи ім’я з випадкових літер. "
+"Спам іде до окремого списку без сповіщення й не потрапляє до звітів. "
+"Витягніть лід зі спаму, і цей відправник надалі проходитиме."
+
+#: includes/class-spam-filter.php
+msgid "Marked as spam by the filter"
+msgstr "Фільтр позначив як спам"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid ""
+"Because of %s. Not spam? Set another status, and this sender gets through "
+"from now on."
+msgstr ""
+"Через: %s. Не спам? Поставте інший статус, і цей відправник надалі "
+"проходитиме."
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "contains “%s” from your spam list"
+msgstr "містить «%s» з вашого списку спаму"
+
+#: includes/class-spam-filter.php
+msgid "a web address in the name"
+msgstr "вебадресу в імені"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "%s links in the message"
+msgstr "посилання в повідомленні: %s"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "typical spam words: %s"
+msgstr "типові спам-слова: %s"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "phrases of marketing offers: %s"
+msgstr "фрази рекламних пропозицій: %s"
+
+#: includes/class-spam-filter.php
+msgid "an unsubscribe line like in mass mailings"
+msgstr "рядок відписки, як у масових розсилках"
+
+#: includes/class-spam-filter.php
+#, php-format
+msgid "a throwaway email address (%s)"
+msgstr "одноразову адресу пошти (%s)"
+
+#: includes/class-spam-filter.php
+msgid "random letters as the name"
+msgstr "випадкові літери замість імені"
+
+#: includes/class-spam-filter.php
+msgid "written in a different alphabet than your site"
+msgstr "написано іншим алфавітом, ніж ваш сайт"
+
+#: includes/class-spam-filter.php
+msgid "sent several times within a day"
+msgstr "надіслано кілька разів за день"
+
+#: includes/class-spam-filter.php
+msgid "sent without a browser visit"
+msgstr "надіслано без відвідування сайту в браузері"
+
+#: includes/class-spam-filter.php
+msgid "Spam filter"
+msgstr "Спам-фільтр"
+
+#: includes/class-spam-filter.php
+msgid "Automatic spam filter"
+msgstr "Автоматичний спам-фільтр"
+
+#: includes/class-spam-filter.php
+msgid ""
+"Mark obvious spam automatically, e.g. sales pitches, link lists and "
+"disposable email addresses"
+msgstr ""
+"Автоматично позначати явний спам: рекламні пропозиції, списки посилань, "
+"одноразові адреси пошти"
+
+#: includes/class-spam-filter.php
+msgid "Always spam"
+msgstr "Завжди спам"
+
+#: includes/class-spam-filter.php
+msgid "One word or phrase per line"
+msgstr "Одне слово або фраза на рядок"
+
+#: includes/class-spam-filter.php
+msgid ""
+"Optional. Submissions that contain one of these are always marked as spam."
+msgstr ""
+"Необов'язково. Заявки, що містять щось із цього, завжди позначаються як "
+"спам."
+
+#: includes/class-search-console.php
+msgid "Searched for in Google"
+msgstr "Шукали в Google"
+
+#: includes/class-search-console.php
+msgid ""
+"The only search that brought clicks to this page that day, from Search "
+"Console."
+msgstr ""
+"Єдиний запит, що того дня приніс кліки на цю сторінку, за Search Console."
+
+#: includes/class-search-console.php
+msgid "Searched for in Google, probably"
+msgstr "Шукали в Google, імовірно"
+
+#: includes/class-search-console.php
+#, php-format
+msgid ""
+"Google does not name the search of one visit. Searches that brought clicks "
+"to this page that day: %s"
+msgstr ""
+"Google не називає запит окремого візиту. Запити з кліками на цю сторінку "
+"того дня: %s"
+
+#: includes/class-search-console.php
+#, php-format
+msgid ""
+"This Google account has no Search Console property for %s. Sign in with the "
+"account that has it, or add the site in Search Console first."
+msgstr ""
+"У цьому акаунті Google немає ресурсу Search Console для %s. Увійдіть "
+"акаунтом, у якому він є, або спершу додайте сайт у Search Console."
+
+#: includes/class-search-console.php
+msgid ""
+"Access to Google was revoked or has expired. Please connect Search Console "
+"again."
+msgstr ""
+"Доступ до Google відкликано або він закінчився. Підключіть Search Console "
+"знову."
+
+#: includes/class-search-console.php
+msgid "Please allow Dealroot to read Search Console, and connect again."
+msgstr "Дозвольте Dealroot читати Search Console і підключіть знову."
+
+#: includes/class-search-console.php
+msgid "Search Console was not connected."
+msgstr "Search Console не підключено."
+
+#: includes/class-search-console.php
+msgid "Google searches"
+msgstr "Пошукові запити Google"
+
+#: includes/class-search-console.php
+#, php-format
+msgid "Search Console: %s"
+msgstr "Search Console: %s"
+
+#: includes/class-search-console.php
+msgid ""
+"Search Console is connected. Leads from Google search get their search two "
+"days after the visit."
+msgstr ""
+"Search Console підключено. Ліди з пошуку Google отримають свій запит через "
+"два дні після візиту."
+
+#: includes/class-search-console.php
+msgid ""
+"Google tells no website what a person typed. Search Console knows which "
+"searches brought clicks to each page on each day, so every lead from Google "
+"search gets them: when there was one, it is what the person typed. Leads "
+"from Google Ads get their search with Dealroot Pro."
+msgstr ""
+"Google не повідомляє жодному сайту, що людина ввела. Search Console знає, "
+"які запити кожного дня приносили кліки на кожну сторінку, тож кожен лід із "
+"пошуку Google їх отримує: якщо запит був один, це саме те, що людина ввела. "
+"Ліди з Google Ads отримують свій запит із Dealroot Pro."
+
+#: includes/class-search-console.php
+msgid "Connect Search Console"
+msgstr "Підключити Search Console"
+
+#: includes/class-search-console.php
+msgid ""
+"Sign in with the Google account that has your site in Search Console, and "
+"allow Dealroot to read it. Dealroot changes nothing there. The searches of a"
+" day are in Search Console two days later, so a lead gets its search then."
+msgstr ""
+"Увійдіть акаунтом Google, у якому ваш сайт є в Search Console, і дозвольте "
+"Dealroot його читати. Dealroot нічого там не змінює. Запити за день "
+"з’являються в Search Console через два дні — тоді лід і отримує свій запит."
+
+#: includes/class-search-console.php
+#, php-format
+msgid "Searches come from %s."
+msgstr "Запити беруться з %s."
+
+msgid "Search query"
+msgstr "Пошуковий запит"
+
+msgid "No search known"
+msgstr "Запит невідомий"
+
+msgid "What they searched for in Google"
+msgstr "Що шукали в Google"
+
+msgid "All searches"
+msgstr "Усі запити"
+
+msgid ""
+"No searches known in this period yet. They come from the keyword in your ad "
+"links, from Google Ads with Dealroot Pro (a day after the click) and from "
+"Search Console for searches without an ad (about two days later)."
+msgstr ""
+"За цей період запити поки невідомі. Вони беруться з ключового слова в "
+"посиланнях ваших оголошень, з Google Ads з Dealroot Pro (через день після "
+"кліку) і з Search Console для пошуку без реклами (приблизно через два дні)."
+
+msgid ""
+"%1$s of %2$s imported. This runs in the background; reload the page to see "
+"the progress."
+msgstr ""
+"Імпортовано %1$s з %2$s. Імпорт триває у фоні; оновіть сторінку, щоб "
+"побачити прогрес."
+
+msgid "Import the last 12 months"
+msgstr "Імпортувати останні 12 місяців"
+
+msgid ""
+"Import them, and the reports show right away which channels brought "
+"enquiries and customers. Where an entry says where the visitor came from, in"
+" hidden UTM fields, a gclid or the address of the page, that source is kept;"
+" the others count as not tracked. Nobody is notified and nothing is sent to "
+"ad platforms."
+msgstr ""
+"Імпортуйте їх, і звіти одразу покажуть, які канали принесли заявки й "
+"клієнтів. Якщо запис показує, звідки прийшов відвідувач (приховані поля UTM,"
+" gclid або адреса сторінки), це джерело збережеться; решта рахуються як "
+"невідстежені. Нікого не буде сповіщено, і нічого не надсилається рекламним "
+"платформам."
+
+msgid "Imported from %s, sent before Dealroot was installed."
+msgstr "Імпортовано з %s, надіслано до встановлення Dealroot."
+
+msgid "Imported: %s from the last 12 months"
+msgstr "Імпортовано: %s за останні 12 місяців"
+
+msgid "Importing the past year"
+msgstr "Імпортуємо минулий рік"
+
+msgid "No, thanks"
+msgstr "Ні, дякую"
+
+msgid "Order %s, imported from WooCommerce."
+msgstr "Замовлення %s, імпортоване з WooCommerce."
+
+msgid "Show the last 12 months"
+msgstr "Показати останні 12 місяців"
+
+msgid "Start with the past year, not with an empty report"
+msgstr "Почніть з минулого року, а не з порожнього звіту"
+
+msgid ""
+"They are marked as contacted, orders as won. Set the enquiries that became "
+"customers to won, and the report shows what each channel earned."
+msgstr ""
+"Їх позначено як «зв’язалися», замовлення – як виграні. Позначте виграними "
+"заявки, що стали клієнтами, і звіт покаже, скільки приніс кожен канал."
+
+msgid ""
+"Your shop has %s paid orders from the last 12 months that Dealroot has not "
+"seen yet."
+msgstr ""
+"У вашому магазині є %s оплачених замовлень за останні 12 місяців, яких "
+"Dealroot ще не бачив."
+
+msgid ""
+"Your site has %1$s enquiries in %2$s and %3$s paid orders in WooCommerce "
+"from the last 12 months that Dealroot has not seen yet."
+msgstr ""
+"На вашому сайті є %1$s заявок у %2$s і %3$s оплачених замовлень у "
+"WooCommerce за останні 12 місяців, яких Dealroot ще не бачив."
+
+msgid ""
+"Your site has %1$s enquiries in %2$s from the last 12 months that Dealroot "
+"has not seen yet."
+msgstr ""
+"На вашому сайті є %1$s заявок у %2$s за останні 12 місяців, яких Dealroot ще"
+" не бачив."
+
+msgid "%s enquiry"
+msgid_plural "%s enquiries"
+msgstr[0] "%s заявка"
+msgstr[1] "%s заявки"
+msgstr[2] "%s заявок"
+
+msgid "%s order"
+msgid_plural "%s orders"
+msgstr[0] "%s замовлення"
+msgstr[1] "%s замовлення"
+msgstr[2] "%s замовлень"
+
+msgid "a log-in or password form, not an enquiry"
+msgstr "форма входу або пароля, а не заявка"
+
+msgid "Connected through the Dealroot bot. New leads arrive in your Telegram."
+msgstr "Підключено через бот Dealroot. Нові ліди надходять у ваш Telegram."
+
+msgid "Connect Telegram"
+msgstr "Підключити Telegram"
+
+msgid ""
+"Opens the Dealroot bot in Telegram. Press Start there, and you are "
+"connected. No bot of your own needed."
+msgstr ""
+"Відкриває бот Dealroot у Telegram. Натисніть там «Start» — і все підключено."
+" Власний бот не потрібен."
+
+msgid "Opening Telegram…"
+msgstr "Відкриваємо Telegram…"
+
+msgid "Press Start in the Dealroot bot. This page connects by itself."
+msgstr "Натисніть «Start» у боті Dealroot. Ця сторінка підключиться сама."
+
+msgid "Connected to %s. A message from the bot is in Telegram."
+msgstr "Підключено до %s. У Telegram є повідомлення від бота."
+
+msgid "No Start from Telegram yet. Click the button again to get a new link."
+msgstr ""
+"Ще немає «Start» з Telegram. Натисніть кнопку ще раз, щоб отримати нове "
+"посилання."
+
+msgid "Checking the token…"
+msgstr "Перевіряємо токен…"
+
+msgid "Open %s in Telegram"
+msgstr "Відкрити %s у Telegram"
+
+msgid "Press Start there. Dealroot waits for it and connects by itself."
+msgstr "Натисніть там «Start». Dealroot дочекається і підключиться сам."
+
+msgid "Connected to %s and saved. A message from the bot is in Telegram."
+msgstr "Підключено до %s і збережено. У Telegram є повідомлення від бота."
+
+msgid ""
+"No Start from Telegram yet. Press Start in the bot, then paste the token "
+"again."
+msgstr ""
+"Ще немає «Start» з Telegram. Натисніть «Start» у боті й вставте токен ще "
+"раз."
+
+msgid "Or with a bot of your own"
+msgstr "Або з власним ботом"
+
+msgid ""
+"Press Start in your bot, and the chat is found by itself. For a group, add "
+"the bot to it, write there and look for the chat."
+msgstr ""
+"Натисніть «Start» у своєму боті, і чат знайдеться сам. Для групи додайте "
+"туди бота, напишіть і знайдіть чат."
+
+msgid ""
+"A bot of your own replaces the Dealroot bot once its token is saved here."
+msgstr ""
+"Власний бот замінить бот Dealroot, щойно його токен буде збережено тут."
+
+msgid ""
+"Click \"Connect Telegram\" and press Start in the Dealroot bot: that is all."
+" Or use a bot of your own: create it with @BotFather and paste its token "
+"below."
+msgstr ""
+"Натисніть «Підключити Telegram» і «Start» у боті Dealroot — і все. Або "
+"використайте власного бота: створіть його в @BotFather і вставте токен "
+"нижче."
+
+msgid "Switch to the Dealroot bot"
+msgstr "Перейти на бот Dealroot"
+
+msgid ""
+"Your own bot is connected. To use the Dealroot bot instead, click and press "
+"Start in it; your bot is then no longer used."
+msgstr ""
+"Підключено вашого власного бота. Щоб натомість використовувати бот Dealroot,"
+" натисніть і потім «Start» у ньому; ваш бот більше не використовуватиметься."
+
+msgid "Good morning. Here is your week at %s."
+msgstr "Доброго ранку. Ось ваш тиждень у %s."
+
+msgid "Worth doing this week: %s"
+msgstr "Варто зробити цього тижня: %s"
+
+msgid "Have a good week."
+msgstr "Гарного тижня."
+
+msgid "Your week at %s, to listen to"
+msgstr "Ваш тиждень у %s — послухати"
+
+msgid "The voice message could not be made. Please try again later."
+msgstr "Не вдалося створити голосове повідомлення. Спробуйте пізніше."
+
+msgid "Turn on the AI assistant first: it writes and reads the week."
+msgstr "Спочатку увімкніть AI-асистента: він пише й читає тиждень."
+
+msgid "Voice"
+msgstr "Голос"
+
+msgid ""
+"Also read the week to me as a voice message on Monday, to listen to on the "
+"way to work (with the AI assistant on)"
+msgstr ""
+"Також читати мені тиждень голосовим повідомленням у понеділок, щоб послухати"
+" дорогою на роботу (з увімкненим AI-асистентом)"
+
+msgid "Send the week as a voice message"
+msgstr "Надіслати тиждень голосовим повідомленням"
+
+msgid "Trades and craftsmen"
+msgstr "Ремесла й майстри"
+
+msgid "Construction and renovation"
+msgstr "Будівництво й ремонт"
+
+msgid "Cleaning and facility services"
+msgstr "Прибирання та обслуговування будівель"
+
+msgid "Cars and workshops"
+msgstr "Авто та СТО"
+
+msgid "Events and weddings"
+msgstr "Події та весілля"
+
+msgid "Florists"
+msgstr "Флористи"
+
+msgid "Beauty and cosmetics"
+msgstr "Краса й косметика"
+
+msgid "Health and therapy"
+msgstr "Здоров’я й терапія"
+
+msgid "Fitness and sports"
+msgstr "Фітнес і спорт"
+
+msgid "Lawyers and tax advisors"
+msgstr "Юристи й податкові консультанти"
+
+msgid "Finance and insurance"
+msgstr "Фінанси й страхування"
+
+msgid "Real estate"
+msgstr "Нерухомість"
+
+msgid "Marketing and web agencies"
+msgstr "Маркетингові та веб-агенції"
+
+msgid "Software and IT"
+msgstr "Програмне забезпечення та ІТ"
+
+msgid "Courses and education"
+msgstr "Курси й освіта"
+
+msgid "Hotels and restaurants"
+msgstr "Готелі й ресторани"
+
+msgid "Travel"
+msgstr "Подорожі"
+
+msgid "Shops and retail"
+msgstr "Магазини й роздріб"
+
+msgid "Business services"
+msgstr "Послуги для бізнесу"
+
+msgid "Photo, video and design"
+msgstr "Фото, відео й дизайн"
+
+msgid "Something else"
+msgstr "Інше"
+
+msgid "Another country"
+msgstr "Інша країна"
+
+msgid "Time to the first answer"
+msgstr "Час до першої відповіді"
+
+msgid "Answered within an hour"
+msgstr "Відповідь протягом години"
+
+msgid "Enquiries that became customers"
+msgstr "Заявки, що стали клієнтами"
+
+msgid "Typical order value"
+msgstr "Типова сума замовлення"
+
+msgid "Enquiries per month"
+msgstr "Заявок на місяць"
+
+msgid "better than most"
+msgstr "краще за більшість"
+
+msgid "behind most"
+msgstr "гірше за більшість"
+
+msgid "about the same"
+msgstr "приблизно так само"
+
+msgid "Compared with %1$s businesses in %2$s, %3$s, over the last 90 days."
+msgstr "Порівняно з %1$s компаніями галузі «%2$s», %3$s, за останні 90 днів."
+
+msgid ""
+"Compared with %1$s businesses in %2$s in all countries, over the last 90 "
+"days."
+msgstr ""
+"Порівняно з %1$s компаніями галузі «%2$s» у всіх країнах, за останні 90 "
+"днів."
+
+msgid ""
+"Compared with %s businesses of all industries using Dealroot, over the last "
+"90 days. As more businesses of your industry take part, the comparison "
+"narrows to them."
+msgstr ""
+"Порівняно з %s компаніями всіх галузей, що користуються Dealroot, за останні"
+" 90 днів. Коли долучиться більше компаній вашої галузі, порівняння звузиться"
+" до них."
+
+msgid ""
+"%s businesses take part so far. Comparisons start as soon as five are in a "
+"group; your figures already count."
+msgstr ""
+"Поки що бере участь компаній: %s. Порівняння почнеться, щойно в групі буде "
+"п’ять; ваші цифри вже враховано."
+
+msgid "%1$s: you %2$s, similar businesses %3$s."
+msgstr "%1$s: у вас %2$s, у схожих компаній %3$s."
+
+msgid "You and similar businesses"
+msgstr "Ви та схожі компанії"
+
+msgid "Similar businesses"
+msgstr "Схожі компанії"
+
+msgid "Stop taking part and delete my figures"
+msgstr "Припинити участь і видалити мої цифри"
+
+msgid "How do you compare with similar businesses?"
+msgstr "Як ви виглядаєте на тлі схожих компаній?"
+
+msgid ""
+"How fast do others in your industry answer? How many of their enquiries "
+"become customers? Take part and see it here every week."
+msgstr ""
+"Як швидко відповідають інші у вашій галузі? Скільки їхніх заявок стають "
+"клієнтами? Долучайтеся й бачте це тут щотижня."
+
+msgid "Your industry"
+msgstr "Ваша галузь"
+
+msgid "Choose…"
+msgstr "Виберіть…"
+
+msgid "Compare, anonymously"
+msgstr "Порівняти анонімно"
+
+msgid ""
+"Only figures of the last 90 days go to Dealroot Cloud once a week: how many "
+"enquiries, how fast they were answered, how many became customers, the "
+"typical order value and the share of each channel. No lead, name or text. "
+"Others are only shown as the middle of at least five businesses. You can "
+"stop at any time, and your figures are deleted."
+msgstr ""
+"Раз на тиждень до Dealroot Cloud надсилаються лише цифри за останні 90 днів:"
+" скільки заявок, як швидко на них відповіли, скільки стали клієнтами, типова"
+" сума замовлення та частка кожного каналу. Жодних заявок, імен чи текстів. "
+"Інших показано лише як середину щонайменше п’яти компаній. Ви можете "
+"припинити будь-коли, і ваші цифри буде видалено."
+
+msgid "%s minute"
+msgid_plural "%s minutes"
+msgstr[0] "%s хвилина"
+msgstr[1] "%s хвилини"
+msgstr[2] "%s хвилин"
+
+msgid "%s hour"
+msgid_plural "%s hours"
+msgstr[0] "%s година"
+msgstr[1] "%s години"
+msgstr[2] "%s годин"
+
+msgid "Speak instead of typing"
+msgstr "Сказати замість писати"
+
+msgid "Finished speaking"
+msgstr "Готово"
+
+msgid "Listening… say your name, how to reach you and what you need."
+msgstr "Слухаю… Назвіть ваше ім’я, як з вами зв’язатися і що вам потрібно."
+
+msgid "Writing it down…"
+msgstr "Записую…"
+
+msgid "Filled in. Please check the fields and send the form."
+msgstr "Заповнено. Перевірте, будь ласка, поля й надішліть форму."
+
+msgid ""
+"Nothing was understood. Please try again a little closer to the microphone."
+msgstr ""
+"Нічого не вдалося розібрати. Спробуйте ще раз трохи ближче до мікрофона."
+
+msgid ""
+"The microphone is blocked. Please allow it in your browser, or type instead."
+msgstr "Мікрофон заблоковано. Дозвольте його в браузері або введіть текст."
+
+msgid "That did not work right now. Please type your enquiry instead."
+msgstr "Зараз не вийшло. Будь ласка, введіть запит вручну."
+
+msgid "Your recording is only turned into text and is not stored."
+msgstr "Запис лише перетворюється на текст і не зберігається."
+
+msgid ""
+"Put a microphone button at the top of every enquiry form: visitors say what "
+"they need, and name, email, phone and message fill themselves in, in any "
+"language. They check the fields and send the form as usual. With the AI "
+"assistant on; each recording counts as a voice message of its allowance and "
+"is not stored."
+msgstr ""
+"Показувати кнопку мікрофона над кожною формою заявки: відвідувачі кажуть, що"
+" їм потрібно, а ім’я, email, телефон і повідомлення заповнюються самі, будь-"
+"якою мовою. Вони перевіряють поля й надсилають форму як завжди. З увімкненим"
+" AI-асистентом; кожен запис рахується як голосове повідомлення його ліміту й"
+" не зберігається."
+
+msgid "Enquiries said instead of typed"
+msgstr "Заявки голосом замість тексту"
+
+msgid ""
+"A microphone button on your forms: visitors say what they need, and the "
+"fields fill themselves in."
+msgstr ""
+"Кнопка мікрофона у ваших формах: відвідувачі кажуть, що їм потрібно, і поля "
+"заповнюються самі."
+
+msgid ""
+"If you use the microphone button of a form, your recording is sent to "
+"servers of our software provider Dealroot in the European Union, written "
+"down there and sorted into the fields of the form, which you check before "
+"sending it. Email addresses and phone numbers are taken out before a "
+"language model sorts the words. Neither the recording nor the text is stored"
+" there."
+msgstr ""
+"Якщо ви користуєтеся кнопкою мікрофона у формі, ваш запис надсилається на "
+"сервери нашого постачальника програмного забезпечення Dealroot у "
+"Європейському Союзі, там перетворюється на текст і розподіляється по полях "
+"форми, які ви перевіряєте перед надсиланням. Адреси email і номери телефонів"
+" вилучаються, перш ніж мовна модель розподілить слова. Ні запис, ні текст "
+"там не зберігаються."
+
+msgid "Microphone"
+msgstr "Мікрофон"
+
+msgid "On the Forms screen you can take it off single forms."
+msgstr "На екрані «Форми» його можна вимкнути для окремих форм."
+
+msgid ""
+"In Claude, add Dealroot from the connector directory and enter the address "
+"of this site when asked. You then sign in here and allow Claude."
+msgstr ""
+"У Claude додайте Dealroot з каталогу конекторів і введіть адресу цього "
+"сайту, коли її попросять. Потім увійдіть тут і дозвольте Claude доступ."
+
+msgid "Open in the Claude directory"
+msgstr "Відкрити в каталозі Claude"
+
+msgid "the sender says it is an AI writing for a company"
+msgstr "відправник називає себе AI, що пише від імені компанії"
+
+msgid ""
+"asks for a short call or to reply “human”, like automated sales messages"
+msgstr ""
+"просить про коротку розмову або відповісти «human», як автоматичні продажні "
+"повідомлення"
+
+msgid "Something unclear or not working?"
+msgstr "Щось незрозуміло або не працює?"
+
+msgid "Ask in the support forum"
+msgstr "Запитайте на форумі підтримки"
+
+msgid "It is free, and the developer answers."
+msgstr "Це безкоштовно, відповідає розробник."
+
+msgid "Support forum"
+msgstr "Форум підтримки"
+
+msgid "Documentation"
+msgstr "Документація"

@@ -159,6 +159,26 @@ class Leads {
 	}
 
 	/**
+	 * Status of each of the given leads that still exist, in one query.
+	 *
+	 * @param int[] $ids Lead IDs.
+	 * @return array<int, string> Status by lead ID.
+	 */
+	public static function statuses( array $ids ) {
+		global $wpdb;
+
+		$ids = array_values( array_filter( array_map( 'absint', $ids ) ) );
+		if ( ! $ids ) {
+			return array();
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, status FROM %i WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', array_merge( array( Installer::table() ), $ids ) ) );
+
+		return array_column( array_map( 'get_object_vars', (array) $rows ), 'status', 'id' );
+	}
+
+	/**
 	 * Updates status, value and note.
 	 *
 	 * @param int   $id      Lead ID.
@@ -228,6 +248,16 @@ class Leads {
 		}
 
 		$updated = false !== $wpdb->update( Installer::table(), $row, array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		if ( $updated ) {
+			/**
+			 * Fires after a lead was changed, whatever changed.
+			 *
+			 * @param int   $id  Lead ID.
+			 * @param array $row Columns that were written.
+			 */
+			do_action( 'dealroot_lead_updated', (int) $id, $row );
+		}
 
 		if ( $updated && isset( $row['status'] ) && $row['status'] !== $lead->status ) {
 			/**
@@ -470,10 +500,17 @@ class Leads {
 			return 0;
 		}
 
-		$cutoff = gmdate( 'Y-m-d H:i:s', time() - (int) $days * DAY_IN_SECONDS );
+		$cutoff  = gmdate( 'Y-m-d H:i:s', time() - (int) $days * DAY_IN_SECONDS );
+		$removed = 0;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', Installer::table(), $cutoff ) );
+		// Through delete(), in chunks, so messages, recordings and rows in a sheet go with them.
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$ids      = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE created_at < %s ORDER BY id LIMIT 200', Installer::table(), $cutoff ) ) );
+			$removed += $ids ? self::delete( $ids ) : 0;
+		} while ( count( $ids ) === 200 );
+
+		return $removed;
 	}
 
 	/**

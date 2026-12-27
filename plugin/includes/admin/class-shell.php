@@ -192,7 +192,43 @@ class Shell {
 	 * Closes the wrapper opened by open().
 	 */
 	public static function close() {
+		self::help();
 		echo '</div>';
+	}
+
+	/**
+	 * Address of the support forum on WordPress.org.
+	 *
+	 * @return string Empty when the forum is not the right place to ask.
+	 */
+	public static function support_url() {
+		// WordPress.org does not allow support for paid plugins in its forums, and an agency answers its clients itself.
+		$ours = ! defined( 'DEALROOT_PRO_VERSION' ) && apply_filters( 'dealroot_brand_mark', true );
+
+		/**
+		 * Filters where the users of Dealroot can ask for help.
+		 *
+		 * @param string $url Address, empty for no link.
+		 */
+		return (string) apply_filters( 'dealroot_support_url', $ours ? 'https://wordpress.org/support/plugin/dealroot/#new-topic-0' : '' );
+	}
+
+	/**
+	 * The line below every screen that says where to ask.
+	 */
+	private static function help() {
+		$url = self::support_url();
+
+		if ( '' === $url ) {
+			return;
+		}
+		?>
+		<p class="dealroot-help">
+			<?php esc_html_e( 'Something unclear or not working?', 'dealroot' ); ?>
+			<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Ask in the support forum', 'dealroot' ); ?></a>
+			<span><?php esc_html_e( 'It is free, and the developer answers.', 'dealroot' ); ?></span>
+		</p>
+		<?php
 	}
 
 	/**
@@ -208,7 +244,7 @@ class Shell {
 		 */
 		$mark = (bool) apply_filters( 'dealroot_brand_mark', true );
 		?>
-		<nav class="dealroot-appbar" aria-label="<?php esc_attr_e( 'Dealroot', 'dealroot' ); ?>">
+		<nav class="dealroot-appbar" aria-label="<?php esc_attr_e( 'Dealroot', 'dealroot' ); ?>" data-more="<?php esc_attr_e( 'More', 'dealroot' ); ?>">
 			<a class="dealroot-appbar__brand" href="<?php echo esc_url( admin_url( 'admin.php?page=' . Admin::PAGE ) ); ?>">
 				<?php if ( $mark ) : ?>
 					<svg class="dealroot-appbar__mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">
@@ -236,6 +272,16 @@ class Shell {
 			</ul>
 		</nav>
 		<?php
+		// Screens that do not fit go into a "More" menu at the end of the bar.
+		wp_enqueue_script( 'dealroot-appbar', DEALROOT_URL . 'assets/js/appbar.js', array(), \Dealroot\Plugin::asset_version( 'assets/js/appbar.js' ), true );
+
+		// Times on Dealroot's screens follow the clock of the business, see Clock.
+		$clock = \Dealroot\Clock::script();
+
+		if ( '' !== $clock ) {
+			wp_print_inline_script_tag( $clock );
+		}
+
 		if ( 'live' !== $current && Live::enabled() ) {
 			// The number next to "Live" stays current on the other screens too.
 			wp_print_inline_script_tag(
