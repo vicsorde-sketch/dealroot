@@ -277,6 +277,10 @@ class Telegram_Bot {
 	private function pressed( array $query ) {
 		$id = (string) ( $query['id'] ?? '' );
 
+		if ( self::own_chat( $query['message']['chat']['id'] ?? null ) && $this->pressed_elsewhere( $query ) ) {
+			return;
+		}
+
 		if ( ! self::own_chat( $query['message']['chat']['id'] ?? null ) || ! preg_match( '/^(draft|send|translate|unlink|won|lost|later):(\d+)$/', (string) ( $query['data'] ?? '' ), $match ) ) {
 			self::api( 'answerCallbackQuery', array( 'callback_query_id' => $id ) );
 			return;
@@ -380,6 +384,49 @@ class Telegram_Bot {
 				)
 			);
 		}
+	}
+
+	/**
+	 * A button of another plugin, e.g. Dealroot Pro, was pressed.
+	 *
+	 * @param array $query Callback query.
+	 * @return bool Whether somebody answered.
+	 */
+	private function pressed_elsewhere( array $query ) {
+		/**
+		 * Filters the answer to a button in Telegram that Dealroot does not know itself.
+		 *
+		 * @param array|null $answer Null, or text to show, alert to show it as a dialog, and
+		 *                           buttons that replace the pressed ones.
+		 * @param string     $data   Data of the button.
+		 */
+		$answer = apply_filters( 'dealroot_telegram_pressed', null, (string) ( $query['data'] ?? '' ) );
+
+		if ( ! is_array( $answer ) ) {
+			return false;
+		}
+
+		self::api(
+			'answerCallbackQuery',
+			array(
+				'callback_query_id' => (string) ( $query['id'] ?? '' ),
+				'text'              => mb_substr( (string) ( $answer['text'] ?? '' ), 0, 200 ),
+				'show_alert'        => empty( $answer['alert'] ) ? 'false' : 'true',
+			)
+		);
+
+		if ( isset( $answer['buttons'], $query['message']['message_id'] ) ) {
+			self::api(
+				'editMessageReplyMarkup',
+				array(
+					'chat_id'      => Settings::get( 'telegram_chat_id' ),
+					'message_id'   => (int) $query['message']['message_id'],
+					'reply_markup' => wp_json_encode( array( 'inline_keyboard' => array( array_values( (array) $answer['buttons'] ) ) ) ),
+				)
+			);
+		}
+
+		return true;
 	}
 
 	/**

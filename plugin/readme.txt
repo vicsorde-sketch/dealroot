@@ -1,10 +1,10 @@
-=== Dealroot – Save Form Entries with UTM & Lead Source for Contact Form 7, WPForms, Elementor, Divi ===
+=== Dealroot – Save Form Entries with UTM & Lead Source for Contact Form 7, WPForms, Elementor, Divi & 20+ More ===
 Contributors: leadwon
 Tags: contact form 7 database, contact form entries, utm tracking, lead source, gclid
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,21 +12,24 @@ Saves entries from Contact Form 7, WPForms, Elementor, Divi and 20+ form plugins
 
 == Description ==
 
-Dealroot saves the entries of your forms in WordPress and shows where each person came from. Contact Form 7, WPForms Lite and the Divi contact form do not keep the messages on your site, they send an email: if it ends up in spam or is deleted, the enquiry is gone. With Dealroot every entry stays on your own site, in one list for all your forms, next to its source: UTM parameters, gclid and the other click IDs, the referrer and the landing page.
+Dealroot saves the entries of your forms in WordPress and shows where each person came from. Contact Form 7, WPForms Lite and the Divi contact form only send an email: if it ends up in spam, the enquiry is gone. With Dealroot every entry of 25 form plugins stays on your own site, in one list, next to its source: UTM parameters, gclid and other click IDs, the referrer and the landing page.
 
-It starts working when you activate it. There is nothing to add to your forms, no account and no limit on entries. Search and filter the list, open an entry, answer it, or export everything as CSV.
+Nothing to add to your forms, no account, no limit on entries, CSV export included. Entries that CFDB7 or Flamingo saved in the last 12 months come over with one click.
 
-**Coming from CFDB7 or Flamingo?** Dealroot finds the entries they saved in the last 12 months and takes them over with one click. Nothing is deleted there.
+It also works with SureForms, Gravity Forms, Fluent Forms and Ninja Forms, with nothing to set up.
+
+Dealroot is an ad attribution plugin for WordPress: it remembers the ad, the search or the website that brought someone, and shows which of them became a customer.
+
+Most small businesses know how many visitors they get, but not which of them became customers. Dealroot closes that gap without a CRM.
 
 https://www.youtube.com/watch?v=WUpZVI_ou2I
 
-Most small businesses know how many visitors they get, but not which of them became customers. Dealroot is ad attribution and lead tracking without a CRM: mark an entry as contacted, won or lost with its value, and see which channels earn you money. You do not need to run ads: organic search, social media, AI assistants, newsletters and referrals are tracked from the first visit.
+When someone sends one of your forms, Dealroot stores the enquiry with how that person found you: the ad, the search engine, the social post or the website that linked to you. Mark the lead as contacted, won or lost with its value, and see which channels earn you money. You do not need to run ads: organic search, social media, AI assistants, newsletters and referrals are tracked from the first visit.
 
 = What you get =
 
-* **All form entries in one place** – saved from Contact Form 7, WPForms, Elementor, Divi and 20 more, also when the notification email could not be sent, with search, filters and CSV export.
 * **Leads to follow up** – an overview of what waits for an answer, every lead in a list or on a board, and a timeline from the first visit to the sale.
-* **Your past year on day one** – the last 12 months from CFDB7, Flamingo, Gravity Forms, WPForms Pro, Fluent Forms, Forminator, Ninja Forms, Elementor Pro and WooCommerce, imported with one click, with the source where it is known.
+* **Your past year on day one** – form entries and paid WooCommerce orders of the last 12 months, imported with one click, with the source where it is known.
 * **25 form plugins and page builders** – a form scan finds every form on your site, also those built without a form plugin.
 * **The source of every enquiry** – UTM parameters and click IDs of Google, Microsoft, Meta, TikTok, LinkedIn and more, the referrer and the landing page, for the first and the latest visit.
 * **Reports with charts** – revenue, enquiries and customers by channel, campaign, page, form, device and city, and how fast you answer, for any period and as a PDF.
@@ -46,8 +49,6 @@ Most small businesses know how many visitors they get, but not which of them bec
 Connect Claude or ChatGPT once, then ask in plain words: "Which ads brought customers last month?" or "What did the people from this campaign want?". The answers are counted from your own leads. Reading leads and reports is free.
 
 https://www.youtube.com/watch?v=Vdjs-rMaz6U
-
-In Claude you add Dealroot from the connector directory, in ChatGPT your site as a connector; you sign in and allow it. Its tools are WordPress abilities, so the official MCP Adapter plugin finds them too.
 
 = Dealroot Pro =
 
@@ -70,29 +71,6 @@ Everything above is free and stays free. [Dealroot Pro](https://dealroot.net/pri
 * Mailchimp for WordPress, MailPoet, Ultimate Member and the WooCommerce checkout
 * Embedded HubSpot, Tally and Jotform forms with the answers; Typeform and Calendly with their source
 * Any other HTML form: tick it after the form scan, or add `data-dealroot` to the form tag
-* Custom code via `do_action( 'dealroot_capture', $form_id, $form_name, $fields )`
-
-= Video tutorials =
-
-Short how-to videos on the [Dealroot YouTube channel](https://www.youtube.com/@dealroot):
-
-* [Ask Claude which ads bring customers](https://www.youtube.com/watch?v=Vdjs-rMaz6U)
-* [Track UTM parameters and gclid in Contact Form 7](https://www.youtube.com/watch?v=DToD4FHOcpE)
-* [Track UTM parameters and gclid in WPForms](https://www.youtube.com/watch?v=CQN2hfYBO_o)
-* [Track UTM parameters and gclid in Gravity Forms](https://www.youtube.com/watch?v=Ui5DY_5ofd8)
-* [Track UTM parameters and gclid in Elementor Pro forms](https://www.youtube.com/watch?v=t2ep9aILDz8)
-* [Track UTM parameters and gclid in Fluent Forms](https://www.youtube.com/watch?v=aHRs97LCZH0)
-* [Track UTM parameters and gclid in Ninja Forms](https://www.youtube.com/watch?v=snMXcDCWsrk)
-* [Track UTM parameters and gclid in Forminator](https://www.youtube.com/watch?v=wTGSL3jPsKE)
-* [See the Google Ads keyword of every lead](https://www.youtube.com/watch?v=nL99fhhObZo)
-* [Send won leads to Google Ads as offline conversions](https://www.youtube.com/watch?v=I7x5GIK5Fak)
-* [Track phone and WhatsApp clicks by ad and campaign](https://www.youtube.com/watch?v=ow8mXiRjW94)
-* [See who is on your site right now](https://www.youtube.com/watch?v=RFkQCjnTcWU)
-* [Which ad brought this WooCommerce order?](https://www.youtube.com/watch?v=0e2iS8lGR_s)
-
-= Translations =
-
-English, German, French, Spanish, Italian, Dutch, Polish, Ukrainian and Russian are included.
 
 = Credits =
 
@@ -272,6 +250,9 @@ Dealroot does not add Clarity. If the Clarity tag is already on a page, visits i
 6. Settings in sections, with switches.
 
 == Changelog ==
+
+= 1.9.1 =
+* New: messages in Telegram can carry buttons of other plugins. Dealroot Pro uses it to ask before it changes keywords in Google Ads.
 
 = 1.9.0 =
 * New: take over your entries from CFDB7. If the plugin saved messages of Contact Form 7 in the last 12 months, the overview offers to import them with one click: date, form, all fields and the links to uploaded files. Hidden UTM fields and a gclid become the source. It works after CFDB7 was switched off too, and an entry that Flamingo also saved comes in once.
